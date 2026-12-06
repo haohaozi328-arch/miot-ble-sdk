@@ -78,6 +78,9 @@ static const char *TAG = "AIRM";
 #define GAS_REFIRE_MS    45000
 #define WAKE_WINDOW_MS  120000
 #define ADV_CONN_ALWAYS 1
+/* 电量（私有服务 4.3）网关不归档，已暂时从轮播中摘除：
+ * 槽位只走 0..5 六个标准环境属性，轮播一圈 6×6s=36s，收敛更快。
+ * slot 6 的编码/串口命令保留，后续确认对象号后可恢复为 7。 */
 #define AIRM_SLOTS      6
 
 static uint16_t s_obj_temp = 0x4C01;
@@ -86,12 +89,16 @@ static uint16_t s_obj_aqi  = 0x4C1C;
 static uint16_t s_obj_tvoc = 0x4C1F;
 static uint16_t s_obj_co2  = 0x4C1D;
 static uint16_t s_obj_hcho = 0x4C1E;
+/* 电量 4.3 battery-level（私有 shuse-spec 服务，piid=3<1000 不能套 eid 公式）。
+ * 默认 0x100A = 标准 MiBeacon 电量对象；实测不对可用串口 objbatt 换。 */
+static uint16_t s_obj_batt = 0x100A;
 #define MB_OBJ_TEMP  s_obj_temp
 #define MB_OBJ_HUM   s_obj_hum
 #define MB_OBJ_AQI   s_obj_aqi
 #define MB_OBJ_TVOC  s_obj_tvoc
 #define MB_OBJ_CO2   s_obj_co2
 #define MB_OBJ_HCHO  s_obj_hcho
+#define MB_OBJ_BATT  s_obj_batt
 
 static uint32_t s_fcnt;
 static float    v_temp = 25.6f;
@@ -100,6 +107,7 @@ static uint16_t v_aqi  = 42;
 static float    v_tvoc = 0.12f;
 static uint16_t v_co2  = 520;
 static float    v_hcho = 0.03f;
+static uint8_t  v_batt = 85;            /* 4.3 battery-level uint8 0~100 */
 static uint8_t  s_ev_obj;
 static uint8_t  s_dirty_siid;
 static uint16_t s_dirty_piid;
@@ -162,14 +170,24 @@ static bool id_load(void *user, miot_auth_identity_t *id)
     return true;
 }
 
+/* 每次上电跳过一段计数器：
+ *   网关按 32 位 frame_cnt 判重，且「重启后回退」的帧会被当重放全部丢弃。
+ *   fcnt_save 只在轮播时每 10 帧落盘一次，事件帧（气体 180 帧连发）不落盘，
+ *   所以 NVS 里的值往往远落后于实际已发值。若原样续用，复位后要重发几千帧
+ *   （数小时）才能追上历史最大值，表现为「重启后云端再也不更新」。
+ *   直接跳 20000（约 33 小时的使用量）保证永远领先，u32 足够大不必担心溢出。 */
+#define FCNT_BOOT_JUMP  20000u
+
 static void fcnt_load(void)
 {
     nvs_handle_t h;
-    if (nvs_open(NVS_NS, NVS_READONLY, &h) != ESP_OK) { s_fcnt = 1; return; }
     uint32_t v = 0;
-    if (nvs_get_u32(h, NVS_KEY_FCNT, &v) != ESP_OK) v = 1;
-    nvs_close(h);
-    s_fcnt = v;
+    if (nvs_open(NVS_NS, NVS_READONLY, &h) == ESP_OK) {
+        if (nvs_get_u32(h, NVS_KEY_FCNT, &v) != ESP_OK) v = 1;
+        nvs_close(h);
+    }
+    s_fcnt = v + FCNT_BOOT_JUMP;
+    ESP_LOGI(TAG, "frame_cnt 载入 %u → 跳到 %u", v, s_fcnt);
 }
 
 static void fcnt_save(void)
@@ -179,6 +197,51 @@ static void fcnt_save(void)
     nvs_set_u32(h, NVS_KEY_FCNT, s_fcnt);
     nvs_commit(h);
     nvs_close(h);
+}
+
+/* ---------------- 环境值持久化 ----------------
+ * 这块板没有真实传感器，值全靠串口设定。而串口一关闭，DTR/RTS 跳变会让
+ * ESP32 复位 → 值回落默认 25.6/55/...，云端随即被网关刷回旧值。
+ * 所以把设定值写进 NVS，启动时恢复，保证断电/复位后云端数据稳定。 */
+#define NVS_KEY_VALS "vals"
+
+typedef struct __attribute__((packed)) {
+    float    temp;
+    float    hum;
+    uint16_t aqi;
+    uint16_t co2;
+    float    hcho;
+    float    tvoc;
+    uint8_t  batt;
+    uint8_t  rsv;
+} airm_vals_t;
+
+static void vals_load(void)
+{
+    nvs_handle_t h;
+    airm_vals_t v;
+    size_t len = sizeof(v);
+    if (nvs_open(NVS_NS, NVS_READONLY, &h) != ESP_OK) return;
+    if (nvs_get_blob(h, NVS_KEY_VALS, &v, &len) == ESP_OK && len == sizeof(v)) {
+        v_temp = v.temp; v_hum = v.hum; v_aqi = v.aqi; v_co2 = v.co2;
+        v_hcho = v.hcho; v_tvoc = v.tvoc; v_batt = v.batt;
+        ESP_LOGI(TAG, "已恢复环境值 T=%.1f H=%.1f AQI=%u CO2=%u HCHO=%.3f TVOC=%.3f BATT=%u",
+                 v_temp, v_hum, v_aqi, v_co2, v_hcho, v_tvoc, v_batt);
+    }
+    nvs_close(h);
+}
+
+static void vals_save(void)
+{
+    nvs_handle_t h;
+    airm_vals_t v;
+    memset(&v, 0, sizeof(v));
+    v.temp = v_temp; v.hum = v_hum; v.aqi = v_aqi; v.co2 = v_co2;
+    v.hcho = v_hcho; v.tvoc = v_tvoc; v.batt = v_batt;
+    if (nvs_open(NVS_NS, NVS_READWRITE, &h) != ESP_OK) return;
+    if (nvs_set_blob(h, NVS_KEY_VALS, &v, sizeof(v)) == ESP_OK) nvs_commit(h);
+    nvs_close(h);
+    ESP_LOGI(TAG, "环境值已存入 NVS");
 }
 
 static void port_log(void *user, int level, const char *tag, const char *fmt, ...)
@@ -210,12 +273,13 @@ static miot_prop_t s_props[] = {
     { 3, 1031, MIOT_TYPE_FLOAT, MIOT_PROP_R, 4, &v_tvoc, 0, 0, NULL, "tvoc" },
     { 3, 1029, MIOT_TYPE_U16,   MIOT_PROP_R, 4, &v_co2,  0, 8000, NULL, "co2" },
     { 3, 1030, MIOT_TYPE_FLOAT, MIOT_PROP_R, 4, &v_hcho, 0, 0, NULL, "hcho" },
+    { 4,    3, MIOT_TYPE_U8,    MIOT_PROP_R, 1, &v_batt, 0, 100, NULL, "battery_level" },
 };
 
 static void push_all_props(void)
 {
     if (!s_auth.logged_in || !gatt_miot_is_connected()) return;
-    static miot_spec_value_t v[6];
+    static miot_spec_value_t v[7];
     memset(v, 0, sizeof(v));
     v[0].siid=3; v[0].piid=1001; v[0].type=MIOT_TYPE_FLOAT; v[0].val.f=v_temp;
     v[1].siid=3; v[1].piid=1008; v[1].type=MIOT_TYPE_FLOAT; v[1].val.f=v_hum;
@@ -223,9 +287,10 @@ static void push_all_props(void)
     v[3].siid=3; v[3].piid=1031; v[3].type=MIOT_TYPE_FLOAT; v[3].val.f=v_tvoc;
     v[4].siid=3; v[4].piid=1029; v[4].type=MIOT_TYPE_U16;   v[4].val.u16=v_co2;
     v[5].siid=3; v[5].piid=1030; v[5].type=MIOT_TYPE_FLOAT; v[5].val.f=v_hcho;
-    miot_device_send_props_changed(&s_dev, v, 6);
-    ESP_LOGI(TAG, "push_all_props T=%.1f H=%.1f AQI=%u TVOC=%.2f CO2=%u HCHO=%.3f",
-             v_temp, v_hum, v_aqi, v_tvoc, v_co2, v_hcho);
+    v[6].siid=4; v[6].piid=3;    v[6].type=MIOT_TYPE_U8;    v[6].val.u8=v_batt;
+    miot_device_send_props_changed(&s_dev, v, 7);
+    ESP_LOGI(TAG, "push_all_props T=%.1f H=%.1f AQI=%u TVOC=%.2f CO2=%u HCHO=%.3f BATT=%u",
+             v_temp, v_hum, v_aqi, v_tvoc, v_co2, v_hcho, v_batt);
 }
 
 static void push_one_prop(uint8_t siid, uint16_t piid)
@@ -239,6 +304,7 @@ static void push_one_prop(uint8_t siid, uint16_t piid)
     else if (piid==1028) { v.type=MIOT_TYPE_U16; v.val.u16=v_aqi; }
     else if (piid==1031) { v.type=MIOT_TYPE_FLOAT; v.val.f=v_tvoc; }
     else if (piid==1029) { v.type=MIOT_TYPE_U16; v.val.u16=v_co2; }
+    else if (siid==4 && piid==3) { v.type=MIOT_TYPE_U8; v.val.u8=v_batt; }
     else { v.type=MIOT_TYPE_FLOAT; v.val.f=v_hcho; }
     miot_device_send_props_changed(&s_dev, &v, 1);
     ESP_LOGI(TAG, "properties_changed %u.%u", siid, piid);
@@ -252,7 +318,9 @@ static const char *slot_name(uint8_t s)
     case 2: return "AQI";
     case 3: return "TVOC";
     case 4: return "CO2";
-    default: return "甲醛";
+    case 5: return "甲醛";
+    case 6: return "电量";
+    default: return "未知";
     }
 }
 
@@ -264,6 +332,11 @@ static size_t encode_slot(uint8_t *objs, uint8_t slot)
     case 2:  return miot_beacon_obj_u16(objs, MB_OBJ_AQI,  v_aqi);
     case 3:  return miot_beacon_obj_f32(objs, MB_OBJ_TVOC, v_tvoc);
     case 4:  return miot_beacon_obj_u16(objs, MB_OBJ_CO2,  v_co2);
+    case 5:
+        if (MB_OBJ_HCHO == 0x1010)
+            return miot_beacon_obj_u16(objs, MB_OBJ_HCHO, (uint16_t)(v_hcho * 100.0f + 0.5f));
+        return miot_beacon_obj_f32(objs, MB_OBJ_HCHO, v_hcho);
+    case 6:  return miot_beacon_obj_u8(objs, MB_OBJ_BATT, v_batt);
     default:
         if (MB_OBJ_HCHO == 0x1010)
             return miot_beacon_obj_u16(objs, MB_OBJ_HCHO, (uint16_t)(v_hcho * 100.0f + 0.5f));
@@ -458,6 +531,7 @@ static void host_task(void *param)
 static void fire_slot(uint8_t slot, const char *src)
 {
     s_fcnt++;
+    fcnt_save();   /* 事件触发是低频操作，顺手落盘，避免复位后计数器落后 */
     if (slot == 3 || slot == 5) {
         /* 气体：顺序排队不打断——已在窗内只记 mask，当前槽跑满 180 帧后再发下一槽 */
         s_gas_mask |= (uint8_t)(1u << slot);
@@ -482,7 +556,10 @@ static void fire_slot(uint8_t slot, const char *src)
     }
     s_wake_until = now_ms() + WAKE_WINDOW_MS;
     /* GATT 双通路：连着 App 时立刻 properties_changed（HCHO/TVOC beacon 网关不认） */
-    {
+    if (slot == 6) {
+        s_dirty_siid = 4; s_dirty_piid = 3;
+        push_one_prop(4, 3);
+    } else {
         static const uint16_t pids[6] = {1001,1008,1028,1031,1029,1030};
         s_dirty_siid = 3;
         s_dirty_piid = pids[slot % 6];
@@ -534,42 +611,48 @@ static void cli_task(void *arg)
             const char *a = line + 4; while (*a == ' ') a++;
             if (*a) { v_temp = (float)atof(a);
                       ESP_LOGW(TAG, ">>> 温度 = %.1f", v_temp);
-                      fire_slot(0, "串口"); }
+                      vals_save(); fire_slot(0, "串口"); }
         } else if (!strncmp(line, "hum", 3)) {
             const char *a = line + 3; while (*a == ' ') a++;
             if (*a) { v_hum = (float)atof(a);
                       ESP_LOGW(TAG, ">>> 湿度 = %.1f", v_hum);
-                      fire_slot(1, "串口"); }
+                      vals_save(); fire_slot(1, "串口"); }
         } else if (!strncmp(line, "aqi", 3)) {
             const char *a = line + 3; while (*a == ' ') a++;
             if (*a) { v_aqi = (uint16_t)atoi(a);
                       ESP_LOGW(TAG, ">>> AQI = %u", v_aqi);
-                      fire_slot(2, "串口"); }
+                      vals_save(); fire_slot(2, "串口"); }
         } else if (!strncmp(line, "tvoc", 4)) {
             const char *a = line + 4; while (*a == ' ') a++;
             if (*a) { v_tvoc = (float)atof(a);
                       ESP_LOGW(TAG, ">>> TVOC = %.3f", v_tvoc);
-                      fire_slot(3, "串口"); }
+                      vals_save(); fire_slot(3, "串口"); }
         } else if (!strncmp(line, "co2", 3)) {
             const char *a = line + 3; while (*a == ' ') a++;
             if (*a) { v_co2 = (uint16_t)atoi(a);
                       ESP_LOGW(TAG, ">>> CO2 = %u", v_co2);
-                      fire_slot(4, "串口"); }
+                      vals_save(); fire_slot(4, "串口"); }
         } else if (!strncmp(line, "hcho", 4)) {
             const char *a = line + 4; while (*a == ' ') a++;
             if (*a) { v_hcho = (float)atof(a);
                       ESP_LOGW(TAG, ">>> 甲醛 = %.3f", v_hcho);
-                      fire_slot(5, "串口"); }
+                      vals_save(); fire_slot(5, "串口"); }
+        } else if (!strncmp(line, "batt", 4)) {
+            const char *a = line + 4; while (*a == ' ') a++;
+            if (*a) { v_batt = (uint8_t)atoi(a);
+                      ESP_LOGW(TAG, ">>> 电量 = %u", v_batt);
+                      vals_save(); fire_slot(6, "串口"); }
         } else if (!strncmp(line, "fire", 4)) {
             const char *a = line + 4; while (*a == ' ') a++;
             if (*a) fire_slot((uint8_t)atoi(a), "串口");
         } else if (!strncmp(line, "info", 4)) {
             ESP_LOGI(TAG, "PID=0x%04X MAC %02X:%02X:%02X:%02X:%02X:%02X bound=%d "
-                     "T=%.1f H=%.1f AQI=%u TVOC=%.3f CO2=%u HCHO=%.3f",
+                     "T=%.1f H=%.1f AQI=%u TVOC=%.3f CO2=%u HCHO=%.3f BATT=%u OBJ=0x%04X",
                      AIRM_PID,
                      s_mac_air[5], s_mac_air[4], s_mac_air[3],
                      s_mac_air[2], s_mac_air[1], s_mac_air[0],
-                     s_auth.bound, v_temp, v_hum, v_aqi, v_tvoc, v_co2, v_hcho);
+                     s_auth.bound, v_temp, v_hum, v_aqi, v_tvoc, v_co2, v_hcho,
+                     v_batt, s_obj_batt);
         } else if (!strncmp(line, "objhcho", 7)) {
             const char *a = line + 7; while (*a == ' ') a++;
             if (*a) { s_obj_hcho = (uint16_t)strtoul(a, NULL, 16);
@@ -579,6 +662,11 @@ static void cli_task(void *arg)
             const char *a = line + 7; while (*a == ' ') a++;
             if (*a) { s_obj_tvoc = (uint16_t)strtoul(a, NULL, 16);
                       ESP_LOGW(TAG, "tvoc 对象 -> 0x%04X", s_obj_tvoc); }
+        } else if (!strncmp(line, "objbatt", 7)) {
+            const char *a = line + 7; while (*a == ' ') a++;
+            if (*a) { s_obj_batt = (uint16_t)strtoul(a, NULL, 16);
+                      ESP_LOGW(TAG, "batt 对象 -> 0x%04X", s_obj_batt); }
+            else ESP_LOGI(TAG, "batt 对象 0x%04X", s_obj_batt);
         } else if (!strncmp(line, "factory", 7)) {
             ESP_LOGW(TAG, "串口 factory → 擦身份重启");
             nvs_flash_erase(); vTaskDelay(pdMS_TO_TICKS(200)); esp_restart();
@@ -616,6 +704,7 @@ void app_main(void)
 
     miot_port_esp32_crypto_init();
     fcnt_load();
+    vals_load();   /* 恢复上次设定的环境值，避免复位后回默认 */
 
     ESP_LOGI(TAG, "===== 空气检测仪 小白版（SS006 / 0x%04X）=====", AIRM_PID);
     ESP_LOGI(TAG, "用法：米家 App → + → 添加设备 → 点 SS006/空气检测仪 → 绑定");
