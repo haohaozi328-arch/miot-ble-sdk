@@ -1,0 +1,281 @@
+{
+  "type": "urn:miot-spec-v2:device:cup:0000A086:bwlife-01:1",
+  "description": "Cup",
+  "services": [
+    {
+      "iid": 1,
+      "type": "urn:miot-spec-v2:service:device-information:00007801:bwlife-01:1",
+      "description": "Device Information",
+      "properties": [
+        {
+          "iid": 1,
+          "type": "urn:miot-spec-v2:property:manufacturer:00000001:bwlife-01:1",
+          "description": "Device Manufacturer",
+          "format": "string",
+          "access": [
+            "read"
+          ]
+        },
+        {
+          "iid": 2,
+          "type": "urn:miot-spec-v2:property:model:00000002:bwlife-01:1",
+          "description": "Device Model",
+          "format": "string",
+          "access": [
+            "read"
+          ]
+        },
+        {
+          "iid": 3,
+          "type": "urn:miot-spec-v2:property:serial-number:00000003:bwlife-01:1",
+          "description": "Device ID",
+          "format": "string",
+          "access": [
+            "read"
+          ]
+        },
+        {
+          "iid": 4,
+          "type": "urn:miot-spec-v2:property:firmware-revision:00000005:bwlife-01:1",
+          "description": "Current Firmware Version",
+          "format": "string",
+          "access": [
+            "read"
+          ]
+        },
+        {
+          "iid": 5,
+          "type": "urn:miot-spec-v2:property:serial-no:000000FF:bwlife-01:1",
+          "description": "Serial Number",
+          "format": "string",
+          "access": [
+            "read",
+            "notify"
+          ]
+        }
+      ]
+    },
+    {
+      "iid": 2,
+      "type": "urn:bwlife-spec:service:ystx:00007801:bwlife-01:1",
+      "description": "ystx",
+      "properties": [
+        {
+          "iid": 1,
+          "type": "urn:bwlife-spec:property:switch-one:00000001:bwlife-01:1",
+          "description": "switch-one",
+          "format": "uint8",
+          "access": [],
+          "value-range": [
+            0,
+            255,
+            1
+          ],
+          "source": 3,
+          "gatt-access": [
+            "read",
+            "write"
+          ]
+        },
+        {
+          "iid": 7,
+          "type": "urn:bwlife-spec:property:worktime-one:00000007:bwlife-01:1",
+          "description": "worktime-one",
+          "format": "string",
+          "access": [],
+          "source": 3,
+          "gatt-access": [
+            "read",
+            "write"
+          ]
+        },
+        {
+          "iid": 8,
+          "type": "urn:bwlife-spec:property:worktime-two:00000008:bwlife-01:1",
+          "description": "worktime-two",
+          "format": "string",
+          "access": [],
+          "source": 3,
+          "gatt-access": [
+            "read",
+            "write"
+          ]
+        },
+        {
+          "iid": 9,
+          "type": "urn:bwlife-spec:property:worktime-three:00000009:bwlife-01:1",
+          "description": "worktime-three",
+          "format": "string",
+          "access": [],
+          "source": 3,
+          "gatt-access": [
+            "read",
+            "write"
+          ]
+        },
+        {
+          "iid": 10,
+          "type": "urn:bwlife-spec:property:worktime-four:0000000a:bwlife-01:1",
+          "description": "worktime-four",
+          "format": "string",
+          "access": [],
+          "source": 3,
+          "gatt-access": [
+            "read",
+            "write"
+          ]
+        },
+        {
+          "iid": 11,
+          "type": "urn:bwlife-spec:property:worktime-five:0000000b:bwlife-01:1",
+          "description": "worktime-five",
+          "format": "string",
+          "access": [],
+          "source": 3,
+          "gatt-access": [
+            "read",
+            "write"
+          ]
+        },
+        {
+          "iid": 12,
+          "type": "urn:bwlife-spec:property:worktime-six:0000000c:bwlife-01:1",
+          "description": "worktime-six",
+          "format": "string",
+          "access": [],
+          "source": 3,
+          "gatt-access": [
+            "read",
+            "write"
+          ]
+        },
+        {
+          "iid": 13,
+          "type": "urn:bwlife-spec:property:reset-time:00000002:bwlife-01:1",
+          "description": "",
+          "format": "string",
+          "access": [],
+          "source": 3,
+          "gatt-access": [
+            "read",
+            "write"
+          ]
+        }
+      ]
+    },
+    {
+      "iid": 3,
+      "type": "urn:bwlife-spec:service:czsb:00007802:bwlife-01:1",
+      "description": "czsb",
+      "actions": [
+        {
+          "iid": 1,
+          "type": "urn:bwlife-spec:action:find-cup:00002801:bwlife-01:1",
+          "description": "find-cup",
+          "in": [],
+          "out": []
+        }
+      ],
+      "events": [
+        {
+          "iid": 1,
+          "type": "urn:bwlife-spec:event:stop:00005001:bwlife-01:1",
+          "description": "stop",
+          "arguments": []
+        }
+      ]
+    },
+    {
+      "iid": 4,
+      "type": "urn:bwlife-spec:service:ztxs:00007803:bwlife-01:1",
+      "description": "ztxs",
+      "properties": [
+        {
+          "iid": 1,
+          "type": "urn:bwlife-spec:property:water-temperature:00000001:bwlife-01:1",
+          "description": "water-temperature",
+          "format": "uint8",
+          "access": [],
+          "unit": "celsius",
+          "value-range": [
+            0,
+            100,
+            1
+          ],
+          "source": 3,
+          "gatt-access": [
+            "read",
+            "notify"
+          ]
+        },
+        {
+          "iid": 2,
+          "type": "urn:bwlife-spec:property:battery-level:00000002:bwlife-01:1",
+          "description": "battery-level",
+          "format": "uint8",
+          "access": [],
+          "unit": "percentage",
+          "value-range": [
+            0,
+            100,
+            20
+          ],
+          "source": 3,
+          "gatt-access": [
+            "read",
+            "notify"
+          ]
+        },
+        {
+          "iid": 3,
+          "type": "urn:bwlife-spec:property:timestamp:00000003:bwlife-01:1",
+          "description": "timestamp",
+          "format": "uint32",
+          "access": [],
+          "unit": "seconds",
+          "value-range": [
+            0,
+            4294967295,
+            1
+          ],
+          "source": 3,
+          "gatt-access": [
+            "write"
+          ]
+        }
+      ]
+    },
+    {
+      "iid": 5,
+      "type": "urn:bwlife-spec:service:whs:00007804:bwlife-01:1",
+      "description": "whs",
+      "properties": [
+        {
+          "iid": 1,
+          "type": "urn:bwlife-spec:property:whs-switch:00000001:bwlife-01:1",
+          "description": "whs-switch",
+          "format": "bool",
+          "access": [],
+          "source": 3,
+          "gatt-access": [
+            "read",
+            "write"
+          ]
+        },
+        {
+          "iid": 2,
+          "type": "urn:bwlife-spec:property:whs-time-set:00000002:bwlife-01:1",
+          "description": "whs-time-set",
+          "format": "string",
+          "access": [],
+          "unit": "minutes",
+          "source": 3,
+          "gatt-access": [
+            "read",
+            "write"
+          ]
+        }
+      ]
+    }
+  ]
+}
