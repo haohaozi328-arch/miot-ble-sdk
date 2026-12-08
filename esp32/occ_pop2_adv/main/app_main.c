@@ -96,6 +96,15 @@ static uint8_t  v_state = OCC_NO_ONE;   /* 当前存在状态 */
 static float    v_lux = 50.0f;
 static uint8_t  v_lux_idx = 1;
 static uint8_t  v_batt  = 88;
+static uint8_t  v_no_one_min  = 0;      /* 2.1079 持续无人 (分) */
+static uint8_t  v_has_one_min = 0;      /* 2.1080 持续有人 (分) */
+static uint16_t v_det_sec     = 30;     /* 2.1 no-one-determine-time (秒) */
+static float    v_dis_obj     = 1.5f;   /* 6.1 dis-obj (m) */
+static float    v_max_dis     = 6.0f;   /* 6.2 max-detection-dis (m) */
+static uint8_t  v_all_act     = 0;      /* 6.3 all-action (0..3) */
+static uint8_t  v_lamp_on     = 1;      /* 6.4 on-off-lamp (0..1) */
+static uint8_t  v_lamp_bri    = 80;     /* 6.5 lamp-control (1..100) */
+static uint8_t  v_has_time    = 5;      /* 6.6 has-someone-time (0..255) */
 static uint32_t s_last_one_ms;          /* 上次「有人」时刻 */
 static uint16_t s_ev_obj;               /* 事件期要播的对象号（0 = 无）*/
 static uint8_t  s_ev_val;               /* 事件帧的 u8 载荷 */
@@ -128,6 +137,63 @@ static uint32_t port_time_now(void *user)
 
 static int gap_event_cb(struct ble_gap_event *event, void *arg);
 
+static void on_prop_set(const miot_prop_t *p)
+{
+    ESP_LOGW(TAG, "SET %u.%u (%s) ok", p->siid, p->piid, p->name ? p->name : "");
+}
+
+static miot_prop_t s_props[] = {
+    { 2, 1,    MIOT_TYPE_U16, MIOT_PROP_RW, 2, &v_det_sec,     0, 10000, on_prop_set, "no-one-determine-time" },
+    { 2, 1078, MIOT_TYPE_U8,  MIOT_PROP_RW, 1, &v_state,       0, 7,     on_prop_set, "occupancy-status" },
+    { 2, 1079, MIOT_TYPE_U8,  MIOT_PROP_RW, 1, &v_no_one_min,  0, 255,   on_prop_set, "no-one-duration" },
+    { 2, 1080, MIOT_TYPE_U8,  MIOT_PROP_RW, 1, &v_has_one_min, 0, 255,   on_prop_set, "has-someone-duration" },
+    { 6, 3,    MIOT_TYPE_U8,  MIOT_PROP_RW, 1, &v_all_act,     0, 3,     on_prop_set, "all-action" },
+    { 6, 4,    MIOT_TYPE_U8,  MIOT_PROP_RW, 1, &v_lamp_on,     0, 1,     on_prop_set, "on-off-lamp" },
+    { 6, 5,    MIOT_TYPE_U8,  MIOT_PROP_RW, 1, &v_lamp_bri,    1, 100,   on_prop_set, "lamp-control" },
+    { 6, 6,    MIOT_TYPE_U8,  MIOT_PROP_RW, 1, &v_has_time,    0, 255,   on_prop_set, "has-someone-time" },
+};
+
+static bool pop2_on_get(void *user, uint8_t siid, uint16_t piid, miot_spec_value_t *out)
+{
+    (void)user;
+    if (siid == 2 && piid == 1005) {
+        out->type = MIOT_TYPE_FLOAT; out->val.f = v_lux; return true;
+    }
+    if (siid == 6 && piid == 1) {
+        out->type = MIOT_TYPE_FLOAT; out->val.f = v_dis_obj; return true;
+    }
+    if (siid == 6 && piid == 2) {
+        out->type = MIOT_TYPE_FLOAT; out->val.f = v_max_dis; return true;
+    }
+    return false;
+}
+
+static bool pop2_on_set(void *user, uint8_t siid, uint16_t piid, const miot_spec_value_t *val)
+{
+    (void)user;
+    float f = (val->type == MIOT_TYPE_FLOAT) ? val->val.f : (float)val->val.u32;
+    if (siid == 2 && piid == 1005) {
+        v_lux = f;
+        ESP_LOGW(TAG, "SET 2.1005 lux=%.1f", v_lux);
+        return true;
+    }
+    if (siid == 6 && piid == 1) {
+        if (f < 0.0f) f = 0.0f;
+        if (f > 8.0f) f = 8.0f;
+        v_dis_obj = f;
+        ESP_LOGW(TAG, "SET 6.1 dis-obj=%.2fm", v_dis_obj);
+        return true;
+    }
+    if (siid == 6 && piid == 2) {
+        if (f < 0.0f) f = 0.0f;
+        if (f > 8.0f) f = 8.0f;
+        v_max_dis = f;
+        ESP_LOGW(TAG, "SET 6.2 max-detection-dis=%.2fm", v_max_dis);
+        return true;
+    }
+    return false;
+}
+
 /* ---------------- 身份持久化 ---------------- */
 static void id_save(void *user, const miot_auth_identity_t *id)
 {
@@ -155,14 +221,18 @@ static bool id_load(void *user, miot_auth_identity_t *id)
     return true;
 }
 
+#define FCNT_BOOT_JUMP  20000u
+
 static void fcnt_load(void)
 {
     nvs_handle_t h;
-    if (nvs_open(NVS_NS, NVS_READONLY, &h) != ESP_OK) { s_fcnt = 1; return; }
     uint32_t v = 0;
-    if (nvs_get_u32(h, NVS_KEY_FCNT, &v) != ESP_OK) v = 1;
-    nvs_close(h);
-    s_fcnt = v;
+    if (nvs_open(NVS_NS, NVS_READONLY, &h) == ESP_OK) {
+        if (nvs_get_u32(h, NVS_KEY_FCNT, &v) != ESP_OK) v = 1;
+        nvs_close(h);
+    }
+    s_fcnt = v + FCNT_BOOT_JUMP;
+    ESP_LOGI(TAG, "frame_cnt 载入 %lu → 跳到 %lu", (unsigned long)v, (unsigned long)s_fcnt);
 }
 
 static void fcnt_save(void)
@@ -366,6 +436,7 @@ static int gap_event_cb(struct ble_gap_event *event, void *arg)
         return 0;
 
     case BLE_GAP_EVENT_SUBSCRIBE:
+        gatt_miot_on_subscribe(event->subscribe.attr_handle, event->subscribe.cur_notify);
         ESP_LOGI(TAG, "App 订阅 attr=%u notify=%d",
                  event->subscribe.attr_handle, event->subscribe.cur_notify);
         return 0;
@@ -393,6 +464,7 @@ static void on_sync(void)
     s_idx = 0;
     build_frame(s_idx);
     adv_start();
+    gatt_miot_dump_handles();
     s_was_bound = s_auth.bound;
 }
 
@@ -474,8 +546,10 @@ static void cli_task(void *arg)
             const char *a = line + 8; while (*a == ' ') a++;
             if (*a) {
                 int n = atoi(a);
-                v_state = (n == 0) ? OCC_NO_ONE : OCC_HAS_ONE;
-                if (v_state == OCC_HAS_ONE) s_last_one_ms = now_ms();
+                if (n < 0) n = 0;
+                if (n > 7) n = 7;
+                v_state = (uint8_t)n;
+                if (v_state != OCC_NO_ONE) s_last_one_ms = now_ms();
                 ESP_LOGW(TAG, ">>> 串口 presence=%u（0x484E）", v_state);
                 fire_event(OCC_OBJ_STATE, v_state);
             }
@@ -483,8 +557,22 @@ static void cli_task(void *arg)
             const char *a = line + 3; while (*a == ' ') a++;
             if (*a) { v_lux = (float)atof(a); ESP_LOGW(TAG, ">>> 串口 lux=%.0f（0x4805）", v_lux);
                       fire_event(OCC_OBJ_ILLUM, 0); }
+        } else if (!strncmp(line, "batt", 4)) {
+            const char *a = line + 4; while (*a == ' ') a++;
+            if (*a) {
+                int n = atoi(a);
+                v_batt = (uint8_t)(n < 0 ? 0 : (n > 100 ? 100 : n));
+                ESP_LOGW(TAG, ">>> 串口 batt=%u%%（0x100A）", v_batt);
+                fire_event(OCC_OBJ_BATTERY, v_batt);
+            }
         } else if (!strncmp(line, "info", 4)) {
-            ESP_LOGI(TAG, "PID=0x%04X bound=%d presence=%u lux=%.0f", OCC_PID, s_auth.bound, v_state, v_lux);
+            ESP_LOGI(TAG, "PID=0x%04X bound=%d presence=%u lux=%.0f batt=%u%% fcnt=%lu",
+                     OCC_PID, s_auth.bound, v_state, v_lux, v_batt, (unsigned long)s_fcnt);
+        } else if (!strncmp(line, "factory", 7)) {
+            ESP_LOGW(TAG, "串口 factory → 擦身份重启");
+            nvs_flash_erase();
+            vTaskDelay(pdMS_TO_TICKS(200));
+            esp_restart();
         }
     }
 }
@@ -535,7 +623,8 @@ void app_main(void)
     s_port.log         = port_log;
 
     miot_device_init(&s_dev, &s_port);
-    miot_device_attach(&s_dev, NULL, 0, NULL, NULL, NULL);
+    miot_device_attach(&s_dev, s_props, sizeof(s_props) / sizeof(s_props[0]),
+                       pop2_on_get, pop2_on_set, NULL);
 
     miot_auth_port_t ap;
     memset(&ap, 0, sizeof(ap));
@@ -564,6 +653,7 @@ void app_main(void)
     ble_svc_gap_device_name_set(OCC_NAME);
     gatt_miot_register_svcs();
     gatt_miot_bind(&s_auth, &s_dev);
+    gatt_miot_set_pid(OCC_PID);
     ble_att_set_preferred_mtu(247);
 
     nimble_port_freertos_init(host_task);
@@ -578,6 +668,7 @@ void app_main(void)
             s_logged_in = 1;
             miot_device_set_session_keys(&s_dev, miot_auth_session_keys(&s_auth));
             ESP_LOGI(TAG, "*** 会话建立（spec 通道就绪）***");
+            miot_device_send_version_reply(&s_dev, s_dev.tid++);
         }
 
         if (s_auth.bound != s_was_bound) {
@@ -599,7 +690,7 @@ void app_main(void)
         }
 
         /* 有人 → 120 秒没新动作自动回「无人」，立刻补发 0x484E=0 */
-        if (v_state == OCC_HAS_ONE &&
+        if (v_state != OCC_NO_ONE &&
             (int32_t)(t - s_last_one_ms) >= (int32_t)NO_ONE_MS) {
             v_state = OCC_NO_ONE;
             ESP_LOGI(TAG, "120 秒无动作 → 自动回到「无人」（0x484E=0）");

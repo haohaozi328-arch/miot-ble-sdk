@@ -1,0 +1,340 @@
+{
+  "type": "urn:miot-spec-v2:device:occupancy-sensor:0000A0BF:rhj-l730d:1",
+  "description": "Occupancy Sensor",
+  "services": [
+    {
+      "iid": 1,
+      "type": "urn:miot-spec-v2:service:device-information:00007801:rhj-l730d:1",
+      "description": "Device Information",
+      "properties": [
+        {
+          "iid": 1,
+          "type": "urn:miot-spec-v2:property:manufacturer:00000001:rhj-l730d:1",
+          "description": "Device Manufacturer",
+          "format": "string",
+          "access": [
+            "read"
+          ]
+        },
+        {
+          "iid": 2,
+          "type": "urn:miot-spec-v2:property:model:00000002:rhj-l730d:1",
+          "description": "Device Model",
+          "format": "string",
+          "access": [
+            "read"
+          ]
+        },
+        {
+          "iid": 3,
+          "type": "urn:miot-spec-v2:property:serial-number:00000003:rhj-l730d:1",
+          "description": "Device ID",
+          "format": "string",
+          "access": [
+            "read"
+          ]
+        },
+        {
+          "iid": 4,
+          "type": "urn:miot-spec-v2:property:firmware-revision:00000005:rhj-l730d:1",
+          "description": "Current Firmware Version",
+          "format": "string",
+          "access": [
+            "read"
+          ]
+        },
+        {
+          "iid": 5,
+          "type": "urn:miot-spec-v2:property:serial-no:000000FF:rhj-l730d:1",
+          "description": "Serial Number",
+          "format": "string",
+          "access": [
+            "read",
+            "notify"
+          ]
+        }
+      ]
+    },
+    {
+      "iid": 2,
+      "type": "urn:miot-spec-v2:service:occupancy-sensor:000078C0:rhj-l730d:1",
+      "description": "Occupancy Sensor",
+      "properties": [
+        {
+          "iid": 1,
+          "type": "urn:miot-spec-v2:property:no-one-determine-time:00000169:rhj-l730d:1",
+          "description": "No One Determine Time",
+          "format": "uint16",
+          "access": [],
+          "unit": "seconds",
+          "value-range": [
+            0,
+            10000,
+            1
+          ],
+          "source": 4,
+          "gatt-access": [
+            "read",
+            "write",
+            "notify"
+          ]
+        },
+        {
+          "iid": 1005,
+          "type": "urn:miot-spec-v2:property:illumination:0000004E:rhj-l730d:1",
+          "description": "Illumination",
+          "format": "float",
+          "access": [
+            "notify",
+            "read"
+          ],
+          "unit": "lux",
+          "value-range": [
+            0,
+            12000,
+            1
+          ],
+          "source": 4,
+          "gatt-access": [
+            "read",
+            "write",
+            "notify"
+          ]
+        },
+        {
+          "iid": 1078,
+          "type": "urn:miot-spec-v2:property:occupancy-status:00000166:rhj-l730d:1",
+          "description": "Occupancy Status",
+          "format": "uint8",
+          "access": [
+            "notify",
+            "read"
+          ],
+          "value-list": [
+            {
+              "value": 0,
+              "description": "No One"
+            },
+            {
+              "value": 2,
+              "description": "Minor Motion"
+            },
+            {
+              "value": 3,
+              "description": "Moving Away"
+            },
+            {
+              "value": 4,
+              "description": "Approaching"
+            },
+            {
+              "value": 5,
+              "description": "Static Motion"
+            },
+            {
+              "value": 6,
+              "description": "Moving"
+            },
+            {
+              "value": 7,
+              "description": "Enter In"
+            }
+          ],
+          "source": 4,
+          "gatt-access": [
+            "read",
+            "write",
+            "notify"
+          ]
+        },
+        {
+          "iid": 1079,
+          "type": "urn:miot-spec-v2:property:no-one-duration:00000167:rhj-l730d:1",
+          "description": "No One Duration",
+          "format": "uint8",
+          "access": [
+            "notify",
+            "read"
+          ],
+          "unit": "minutes",
+          "value-range": [
+            0,
+            255,
+            1
+          ],
+          "source": 4,
+          "gatt-access": [
+            "read",
+            "write",
+            "notify"
+          ]
+        },
+        {
+          "iid": 1080,
+          "type": "urn:miot-spec-v2:property:has-someone-duration:00000168:rhj-l730d:1",
+          "description": "Has Someone Duration",
+          "format": "uint8",
+          "access": [
+            "notify",
+            "read"
+          ],
+          "unit": "minutes",
+          "value-range": [
+            0,
+            255,
+            1
+          ],
+          "source": 4,
+          "gatt-access": [
+            "read",
+            "write",
+            "notify"
+          ]
+        }
+      ],
+      "events": [
+        {
+          "iid": 1028,
+          "type": "urn:miot-spec-v2:event:device-be-reset:0000503C:rhj-l730d:1",
+          "description": "Device Be Reset",
+          "arguments": []
+        }
+      ]
+    },
+    {
+      "iid": 6,
+      "type": "urn:rhj-spec:service:radar-range:00007801:rhj-l730d:1",
+      "description": "radar-range",
+      "properties": [
+        {
+          "iid": 1,
+          "type": "urn:rhj-spec:property:dis-obj:00000001:rhj-l730d:1",
+          "description": "",
+          "format": "float",
+          "access": [],
+          "unit": "m",
+          "value-range": [
+            0,
+            8,
+            0.01
+          ],
+          "source": 3,
+          "gatt-access": [
+            "read",
+            "write",
+            "notify"
+          ]
+        },
+        {
+          "iid": 2,
+          "type": "urn:rhj-spec:property:max-detection-dis:00000002:rhj-l730d:1",
+          "description": "",
+          "format": "float",
+          "access": [],
+          "unit": "m",
+          "value-range": [
+            0,
+            8,
+            0.01
+          ],
+          "source": 3,
+          "gatt-access": [
+            "read",
+            "write",
+            "notify"
+          ]
+        },
+        {
+          "iid": 3,
+          "type": "urn:rhj-spec:property:all-action:00000003:rhj-l730d:1",
+          "description": "",
+          "format": "uint8",
+          "access": [],
+          "value-list": [
+            {
+              "value": 0,
+              "description": "All"
+            },
+            {
+              "value": 1,
+              "description": "OnlyLife"
+            },
+            {
+              "value": 2,
+              "description": "OnlyInfrared"
+            },
+            {
+              "value": 3,
+              "description": "Enhance"
+            }
+          ],
+          "source": 3,
+          "gatt-access": [
+            "read",
+            "write",
+            "notify"
+          ]
+        },
+        {
+          "iid": 4,
+          "type": "urn:rhj-spec:property:on-off-lamp:00000004:rhj-l730d:1",
+          "description": "",
+          "format": "uint8",
+          "access": [],
+          "value-list": [
+            {
+              "value": 0,
+              "description": "Close"
+            },
+            {
+              "value": 1,
+              "description": "Open"
+            }
+          ],
+          "source": 3,
+          "gatt-access": [
+            "read",
+            "write",
+            "notify"
+          ]
+        },
+        {
+          "iid": 5,
+          "type": "urn:rhj-spec:property:lamp-control:00000005:rhj-l730d:1",
+          "description": "",
+          "format": "uint8",
+          "access": [],
+          "value-range": [
+            1,
+            100,
+            1
+          ],
+          "source": 3,
+          "gatt-access": [
+            "read",
+            "write",
+            "notify"
+          ]
+        },
+        {
+          "iid": 6,
+          "type": "urn:rhj-spec:property:has-someone-time:00000006:rhj-l730d:1",
+          "description": "",
+          "format": "uint8",
+          "access": [],
+          "value-range": [
+            0,
+            255,
+            1
+          ],
+          "source": 3,
+          "gatt-access": [
+            "read",
+            "write",
+            "notify"
+          ]
+        }
+      ]
+    }
+  ]
+}
