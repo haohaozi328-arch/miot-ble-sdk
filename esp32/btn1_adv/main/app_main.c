@@ -67,9 +67,16 @@ static const char *TAG = "BTN1";
 /* ★命名空间必须独立：multi_dev 的档案槽是 "miot"/"miot<sel>"，t3pro_adv 用
  * "t3pro"。本工程若复用别人名字，会读到别的设备的 did/bind_key，米家会把
  * 这台"开关"记到别人名下。独立命名空间让三个工程可以来回烧互不影响。 */
-#define NVS_NS         "btn1"
+#define NVS_NS         "btn1m"
 #define NVS_KEY_ID     "ident"
 #define NVS_KEY_FCNT   "fcnt"
+
+/* 每工程独立 MAC（避免与芯片默认 MAC 撞号），btn1 用 0x5D → 空中 10:00:3B:CE:5D:02 */
+#define USE_CUSTOM_MAC 1
+#if USE_CUSTOM_MAC
+#define BASE_MAC_B4    0x5D
+#define BASE_MAC_B5    0x01
+#endif
 
 /* 1=平时也保持可连接（默认，方便添加和自动化调试）；0=只在按键后开唤醒窗口 */
 #define ADV_CONN_ALWAYS  1
@@ -84,9 +91,14 @@ static uint32_t s_wake_until;           /* 按键唤醒窗口截止（ms） */
 static uint16_t s_btn_obj;
 static uint32_t s_btn_until;            /* 事件重复广播的截止时刻 */
 
+#define BTN1_OBJ_CLICK   0x4E0C  /* svc 3 evt 1012: 0x4200|(3<<10)|12 (lumi.remote.mcn001 / 9095) */
+#define BTN1_OBJ_DOUBLE  0x4E0D  /* svc 3 evt 1013: 0x4200|(3<<10)|13 */
+#define BTN1_OBJ_HOLD    0x4E0E  /* svc 3 evt 1014: 0x4200|(3<<10)|14 */
+#define BTN1_OBJ_BATT    0x4803  /* 18435: 电量 uint8 % (lumi.remote.mcn001) */
+
 static const char *btn_name(uint16_t obj)
 {
-    return obj == MB_OBJ_BTN_DOUBLE ? "DOUBLE" : obj == MB_OBJ_BTN_HOLD ? "HOLD" : "CLICK";
+    return obj == BTN1_OBJ_DOUBLE ? "DOUBLE" : obj == BTN1_OBJ_HOLD ? "HOLD" : "CLICK";
 }
 
 static miot_auth_t   s_auth;
@@ -143,15 +155,23 @@ static bool id_load(void *user, miot_auth_identity_t *id)
     return true;
 }
 
-/* frame_cnt 掉电不回跳（防重放），每 10 帧落一次盘 */
+#define FCNT_BOOT_JUMP 20000u
+
+/* frame_cnt 掉电不回跳（防重放），启动跳加 20000 防止网关按 32 位计数器判重丢帧 */
 static void fcnt_load(void)
 {
     nvs_handle_t h;
-    if (nvs_open(NVS_NS, NVS_READONLY, &h) != ESP_OK) { s_fcnt = 1; return; }
-    uint32_t v = 0;
-    if (nvs_get_u32(h, NVS_KEY_FCNT, &v) != ESP_OK) v = 1;
-    nvs_close(h);
-    s_fcnt = v;
+    uint32_t v = 1;
+    if (nvs_open(NVS_NS, NVS_READONLY, &h) == ESP_OK) {
+        if (nvs_get_u32(h, NVS_KEY_FCNT, &v) != ESP_OK) v = 1;
+        nvs_close(h);
+    }
+    s_fcnt = v + FCNT_BOOT_JUMP;
+    if (nvs_open(NVS_NS, NVS_READWRITE, &h) == ESP_OK) {
+        nvs_set_u32(h, NVS_KEY_FCNT, s_fcnt);
+        nvs_commit(h);
+        nvs_close(h);
+    }
 }
 
 static void fcnt_save(void)
@@ -217,8 +237,12 @@ static int build_frame(void)
      * 没有就发电量心跳 0x100A u8 %（ble_monitor 用它同时推算 2.2~3.1V 电压）。 */
     uint8_t objs[16];
     size_t n;
-    if (s_btn_obj) n = miot_beacon_obj_u8(objs, s_btn_obj, 1 /* 按键号：单键恒 1 */);
-    else           n = miot_beacon_obj_u8(objs, MB_OBJ_BATTERY, v_batt);
+    if (s_btn_obj) {
+        /* 0x2387 (lumi.remote.mcn001 / XMWXKG01LM): 0x4E0C/D/E (19980/19981/19982), 1B=1 */
+        n = miot_beacon_obj_u8(objs, s_btn_obj, 1);
+    } else {
+        n = miot_beacon_obj_u8(objs, BTN1_OBJ_BATT, v_batt);
+    }
 
     int fl = miot_beacon_frame_v5_nomac(&cfg, s_fcnt, objs, n, s_frame, sizeof(s_frame));
     if (fl < 0) {
@@ -228,6 +252,11 @@ static int build_frame(void)
     /* ★唤醒窗口内置 solicited（0x59 + bit9 = 0x5B）；窗口外清掉 */
     if (win_active()) s_frame[1] = 0x5B;
     s_flen = (uint8_t)fl;
+    if (s_btn_obj) {
+        ESP_LOGI(TAG, "tx event 0x%04X (%s) fcnt=%lu flen=%u fc=%02X%02X",
+                 s_btn_obj, btn_name(s_btn_obj), (unsigned long)s_fcnt,
+                 (unsigned)s_flen, s_frame[0], s_frame[1]);
+    }
     return fl;
 }
 
@@ -281,10 +310,11 @@ static void adv_start(void)
 
     struct ble_gap_adv_params p;
     memset(&p, 0, sizeof(p));
+    p.conn_mode = gatt_miot_is_connected() ? BLE_GAP_CONN_MODE_NON
 #if ADV_CONN_ALWAYS
-    p.conn_mode = BLE_GAP_CONN_MODE_UND;     /* 随时可被 App 连接 */
+                                           : BLE_GAP_CONN_MODE_UND;     /* 随时可被 App 连接 */
 #else
-    p.conn_mode = win_active() ? BLE_GAP_CONN_MODE_UND : BLE_GAP_CONN_MODE_NON;
+                                           : (win_active() ? BLE_GAP_CONN_MODE_UND : BLE_GAP_CONN_MODE_NON);
 #endif
     p.disc_mode = BLE_GAP_DISC_MODE_GEN;
     /* ★事件帧期间用快广播（30~50ms）：网关轮询窗口短，必须保证 2.5s
@@ -304,7 +334,6 @@ static void adv_start(void)
 
 static void adv_refresh(void)
 {
-    if (gatt_miot_is_connected()) return;
     if (ble_gap_adv_active()) ble_gap_adv_stop();
     adv_start();
 }
@@ -317,8 +346,8 @@ static int gap_event_cb(struct ble_gap_event *event, void *arg)
     case BLE_GAP_EVENT_CONNECT:
         if (event->connect.status == 0) {
             gatt_miot_on_connect(event->connect.conn_handle, BLE_ATT_MTU_DFLT);
-            ble_gap_adv_stop();
-            ESP_LOGI(TAG, "phone connected -> adv stopped");
+            adv_refresh(); /* 连接态切为 NON-connectable 继续广播 MiBeacon，否则页面「已连接」期间按 BOOT 零发包 */
+            ESP_LOGI(TAG, "phone connected -> adv kept (NON-conn beacon alive)");
         } else {
             ESP_LOGW(TAG, "connect failed status=%d", event->connect.status);
             adv_start();
@@ -411,7 +440,7 @@ static void btn_task(void *arg)
 
             /* 判定长按 */
             if (ms >= 1000) {
-                s_btn_obj  = MB_OBJ_BTN_HOLD;
+                s_btn_obj  = BTN1_OBJ_HOLD;
             } else {
                 /* 短按：等 400ms 看有没有第二次按下（双击判定） */
                 bool dbl = false;
@@ -422,9 +451,9 @@ static void btn_task(void *arg)
                 if (dbl) {
                     /* 等第二次按下结束 */
                     while (gpio_get_level(9) == 0) vTaskDelay(pdMS_TO_TICKS(30));
-                    s_btn_obj = MB_OBJ_BTN_DOUBLE;
+                    s_btn_obj = BTN1_OBJ_DOUBLE;
                 } else {
-                    s_btn_obj = MB_OBJ_BTN_CLICK;
+                    s_btn_obj = BTN1_OBJ_CLICK;
                 }
             }
             s_btn_until = now_ms() + REPEAT_MS;
@@ -447,6 +476,12 @@ void app_main(void)
         nvs_flash_erase();
         nvs_flash_init();
     }
+#if USE_CUSTOM_MAC
+    {
+        uint8_t base[6] = { 0x10, 0x00, 0x3B, 0xCE, BASE_MAC_B4, BASE_MAC_B5 };
+        esp_base_mac_addr_set(base);
+    }
+#endif
 
     gpio_config_t io = {
         .pin_bit_mask = 1ULL << 9,
@@ -541,8 +576,7 @@ void app_main(void)
             if (build_frame() >= 0) adv_refresh();
         }
 
-        if (!gatt_miot_is_connected() && !s_btn_obj &&
-            t - last_adv >= ADV_PERIOD_MS) {
+        if (!s_btn_obj && t - last_adv >= ADV_PERIOD_MS) {
             last_adv = t;
             s_fcnt++;
             if ((s_fcnt % 10) == 0) fcnt_save();

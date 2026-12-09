@@ -56,7 +56,7 @@
 | 3 | 夜灯 2 | MUE4094RT | `0x03DD` | 标准首绑 + NUS 控制 | ✅ 绑定 + 详情页 + 亮度/延时/场景 + BOOT 模拟感应全通<br>★`strat=10` `GETRAND` 改单帧修复「连接超时」；`BOOT` 短按模拟人体感应 `0x000F` + 板载灯亮 1.5s（边界：删设备重加前需 `factory`；官方 spec 无 event） | [`nightl2_adv`](esp32/nightl2_adv) · [`night_light`](examples/night_light) |
 | 4 | 驱蚊器 智能版 | WX08ZM | `0x040A` | legacy PSK | ⚠️ 编译通过，绑定未实测 | [`wx08zm_gatt`](esp32/wx08zm_gatt) · [`repeller`](examples/repeller) |
 | 5 | 米家无线开关（双键） | XMWXKG01YL<br>`yeelink.remote.contrl` | `0x1949` | 事件 | ✅ 绑定 + 单击/双击上云 | [`btn2_adv`](esp32/btn2_adv) · [`button_event`](examples/button_event) |
-| 6 | 小米无线开关（单键） | XMWXKG01CM | `0x2387` | 事件 | ⚠️ 绑定 + 事件可用，待纯净复核 | [`btn1_adv`](esp32/btn1_adv) · [`button`](examples/button) |
+| 6 | 小米无线开关（单键） | XMWXKG01CM | `0x2387` | 事件 | ✅ 绑定 + 单击/双击/长按触发自动化全通<br>★`FCNT_BOOT_JUMP=20000` + 独立 MAC(`0x5D`) + 连接态保持 NON-conn 广播；事件 `0x4E0C/0x4E0D/0x4E0E`、电量 `0x4803` | [`btn1_adv`](esp32/btn1_adv) · [`button`](examples/button) |
 | 7 | V5 无线八键开关 | `giot.remote.v58kwm` | `0x3F3A` | 事件（盲网关） | ✅ 单击/双击/长按全上云 | [`v5kwm_adv`](esp32/v5kwm_adv) |
 | 8 | 甲醛检测仪 | JQJCY01YM | `0x02DF` | 广播 | ✅ 2026-11-14 添加一次过，重启仍绑定 | [`hcho_adv`](esp32/hcho_adv) · [`sensor_hcho`](examples/sensor_hcho) |
 | 9 | 门窗传感器 2 | MCCGQ02HL | `0x098B` | 广播 | ✅ 开/关门事件上云 | [`door_adv`](esp32/door_adv) · [`sensor_door`](examples/sensor_door) |
