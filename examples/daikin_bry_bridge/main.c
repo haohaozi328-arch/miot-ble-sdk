@@ -2,8 +2,8 @@
  * @file main.c
  * @brief 大金 BRY88AA151K / AB151K → 米家 MiBeacon v5 桥接示例（基于 3 Pro 0x9AB9）
  *
- * 适用场景：大金 VRV / 净系列风管机（RS-485 / Modbus RTU 接入 BRY88AA151K /
- * BRY88AB151K 面板或网关），将室内机温湿度 / CO2 映射到米家温湿度计 3 Pro
+ * 适用场景：大金空气传感器（BRY88AA151K / BRY88AB151K，内置 ESP32 + CM1106
+ * CO2 + HDC1080 温湿度 + PM2.5），将温湿度 / CO2 映射到米家温湿度计 3 Pro
  * （MJWSD07MMC / PID 0x9AB9），免写米家插件即可在米家 App、小爱语音与自动化中使用。
  *
  * 槽位与上云硬边界（详见 docs/daikin-mibeacon-limits.md）：

@@ -1,6 +1,6 @@
 # 大金 BRY88AA151K / AB151K → 米家桥接：槽位与上云限制说明
 
-> 目标：收编大金 VRV / 净系列（`BRY88AA151K`、`BRY88AB151K`）通过 ESP32 接入米家时的重复踩坑，明确**官方档案槽位上限、31B 广播分帧、网关上云规则与控制边界**。
+> 目标：收编大金空气传感器（`BRY88AA151K`、`BRY88AB151K`，内置 ESP32 + CM1106 CO₂ + HDC1080 温湿度 + PM2.5）刷机接入米家时的重复踩坑，明确**官方档案槽位上限、31B 广播分帧、网关上云规则与控制边界**。
 > 配套示例见 [`examples/daikin_bry_bridge/main.c`](../examples/daikin_bry_bridge/main.c)。
 
 ---
@@ -46,4 +46,20 @@
    - 蓝牙网关对连续相同的属性值只上报一次；历史曲线需要多个不同数据点才会开始绘制。真实大金传感器读数自然波动即可满足；若静态测试可加最小扰动。
 3. **无下行控制通道（重要边界）**
    - MiBeacon 广播模型是**纯上行**：可以在米家 App 看数值、问小爱同学“客厅温度/CO₂”、做“如果 CO₂ > 1000 …”自动化触发源；
-   - **不能通过 3 Pro 档案反控大金空调开关/模式/温度**。若需要双向控制大金空调，请改走 GATT 直连空调/温控器档案或红外/Mesh 方案。
+   - **不能通过 3 Pro 档案反控大金空调开关/模式/温度**。若需要双向控制或拓展更多属性，请改走 GATT 直连或参考下方多槽位方案。
+
+---
+
+## 5. 社区相关项目链接（6 套典型实现）
+
+以下为 GitHub 上针对大金 `BRY88AA151K` / `BRY88AB151K` 的代表性开源项目（覆盖 MiBeacon 接入米家与 ESPHome/BLE 改机）：
+
+| 项目 | 路线 | 说明 |
+|---|---|---|
+| [`louliangsheng/daikin-air-sensor`](https://github.com/louliangsheng/daikin-air-sensor) | ESPHome + 米家 (`miot-t3pro`) | BRY88AA151K/AB151K ESPHome 固件，含伪装米家温湿度计 3 Pro 直连米家方案 |
+| [`Van64-A/airm_daikin_ss006`](https://github.com/Van64-A/airm_daikin_ss006) | MiBeacon v5 (`0x6651`) | 移植为树色空气检测仪 SS006（6 槽位），走 MiBeacon v5 加密广播接入米家蓝牙网关 |
+| [`loke-duan/daikin-air-sensor`](https://github.com/loke-duan/daikin-air-sensor) | ESPHome | 面向 Daikin G1/G2（BRY88AA151K/AB151K）空气传感器的 ESPHome 固件 |
+| [`LarryWu233/daikin-air-sensor`](https://github.com/LarryWu233/daikin-air-sensor) | ESPHome | 基于 louliangsheng 二次开发，适配 CM1106 固件版本差异 |
+| [`kugooer/daikin-bry88ab151k-esphome`](https://github.com/kugooer/daikin-bry88ab151k-esphome) | ESPHome | 含 ZE08C 甲醛驱动、协议分析与编译环境实录 |
+| [`lipeiyu923-max/daikin-air-sensor-ble`](https://github.com/lipeiyu923-max/daikin-air-sensor-ble) | 原生 BLE | 自研 ESP32 BLE 固件 + macOS 菜单栏 App，含无线 OTA 与完整 BLE 协议文档 |
+
