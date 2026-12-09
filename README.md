@@ -53,7 +53,7 @@
 |---|------|-------------|-----|------|------|------|
 | 1 | 米家体脂秤 S400 | MJTZC01YM<br>`yunmai.scales.ms103` | `0x30D9` | spec | ✅ 实时页 + 身体成分报告 + 云端历史 | [`scale_adv`](esp32/scale_adv) · [`scale_s400`](examples/scale_s400) |
 | 2 | 蓝牙温湿度计 2 | LYWSD03MMC<br>`cgllc-cgdk3` | `0x055B` | spec + 广播 | ✅ 2026-11-07 纯净 App 实测，页面实时读数 | [`thermo_gatt`](esp32/thermo_gatt) · [`thermometer`](examples/thermometer) |
-| 3 | 夜灯 2 | MUE4094RT | `0x03DD` | 标准首绑 + NUS 控制 | ⚠️ 详情页与 BOOT 模拟感应已通（见下 2 条边界）<br>★`strat=10` `GETRAND` 改单帧应答修复「连接超时」；`BOOT` 短按模拟人体感应 `0x000F` + 板载灯亮 1.5s | [`nightl2_adv`](esp32/nightl2_adv) · [`night_light`](examples/night_light) |
+| 3 | 夜灯 2 | MUE4094RT | `0x03DD` | 标准首绑 + NUS 控制 | ✅ 绑定 + 详情页 + 亮度/延时/场景 + BOOT 模拟感应全通<br>★`strat=10` `GETRAND` 改单帧修复「连接超时」；`BOOT` 短按模拟人体感应 `0x000F` + 板载灯亮 1.5s（边界：删设备重加前需 `factory`；官方 spec 无 event） | [`nightl2_adv`](esp32/nightl2_adv) · [`night_light`](examples/night_light) |
 | 4 | 驱蚊器 智能版 | WX08ZM | `0x040A` | legacy PSK | ⚠️ 编译通过，绑定未实测 | [`wx08zm_gatt`](esp32/wx08zm_gatt) · [`repeller`](examples/repeller) |
 | 5 | 米家无线开关（双键） | XMWXKG01YL<br>`yeelink.remote.contrl` | `0x1949` | 事件 | ✅ 绑定 + 单击/双击上云 | [`btn2_adv`](esp32/btn2_adv) · [`button_event`](examples/button_event) |
 | 6 | 小米无线开关（单键） | XMWXKG01CM | `0x2387` | 事件 | ⚠️ 绑定 + 事件可用，待纯净复核 | [`btn1_adv`](esp32/btn1_adv) · [`button`](examples/button) |
@@ -95,8 +95,7 @@
 
 **入门推荐**：蓝牙温湿度计 2 —— 标准认证、免网关、属性可验证，链路注释最全，最适合当模板改新型号。
 
-> ⚠️ 两台带已知问题、**不要当「开箱即用」演示**：**夜灯 2**（详情页偶发超时 / 删设备重加前必须先
-> `factory` / 无「如果」触发条件）与 **驱蚊器智能版**。完整记录见
+> ⚠️ 一台带已知问题、**不要当「开箱即用」演示**：**驱蚊器智能版**（编译通过，绑定未实测）。完整记录见
 > [docs/known-issues.md](docs/known-issues.md)、[docs/nightl2-ag2-handoff.md](docs/nightl2-ag2-handoff.md)。
 
 ## 特性

@@ -5,7 +5,7 @@
 
 ## 一、设备档案
 
-### 1. 夜灯2（MUE4094RT，PID 0x03DD）⚠️ 有问题
+### 1. 夜灯2（MUE4094RT，PID 0x03DD）✅ 已打通（详情页超时已修复）
 
 已打通：原版 App（无 hook、无 LSPatch）可绑定，详情页可读可写，
 `set_bright 35` → 下一轮 `get_prop` 回读 `bright=35`。实现见
