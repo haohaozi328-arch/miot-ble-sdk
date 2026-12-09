@@ -294,7 +294,7 @@ void app_main(void) {
 - [tools/build_all.sh](tools/build_all.sh) —— **改完 SDK 先跑这个**：一轮编译 `esp32/` 下全部工程，末尾打 `PASS (N)` / `FAIL` 汇总
 - [.github/ISSUE_TEMPLATE/](.github/ISSUE_TEMPLATE/) —— 实测记录模板（PSK / 标准认证），串口日志必填
 - [test/test_spec.c](test/test_spec.c) · [test/test_psk.c](test/test_psk.c) —— 黄金样本单测 / PSK 状态机单测
-- [test/captures/](test/captures/) · [tools/replay_matrix.py](tools/replay_matrix.py) · [.github/workflows/ci.yml](.github/workflows/ci.yml) —— **41 台设备抓包回放矩阵与 CI**（1 文件 = 1 设备用例，支持 `.cap` / `btsnoop` / `.pcap`）
+- [test/fixtures/](test/fixtures/) · [test/captures/](test/captures/) · [tools/replay_matrix.py](tools/replay_matrix.py) · [.github/workflows/ci.yml](.github/workflows/ci.yml) —— **41 台设备回放矩阵与 CI**：`test/fixtures/` 存 41 份手写回归 `.cap`（证明编解码不退化），`test/captures/` 存真机 `btsnoop`/`.pcap` 原始抓包（证明协议对齐真机）
 
 ## License
 

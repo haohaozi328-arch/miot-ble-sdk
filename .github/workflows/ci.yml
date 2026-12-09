@@ -21,11 +21,11 @@ jobs:
 
       - name: Run CTest (PSK / Adv Probe / Spec SET / Replay Smoke)
         run: |
-          ctest --test-dir build -R "^(psk|adv_probe|spec_set|replay)$" --output-on-failure
+          ctest --test-dir build -R "^(psk|adv_probe|spec_set|replay)$" --no-tests=error --output-on-failure
 
       - name: Run 41-Device Capture Replay Matrix
         run: |
-          python3 tools/replay_matrix.py --host-replay build/host_replay --strict --markdown "$GITHUB_STEP_SUMMARY"
+          python3 tools/replay_matrix.py --host-replay build/host_replay --fixtures-dir test/fixtures --captures-dir test/captures --strict --markdown "$GITHUB_STEP_SUMMARY"
 
       - name: Smoke-Run Host Example
         run: |

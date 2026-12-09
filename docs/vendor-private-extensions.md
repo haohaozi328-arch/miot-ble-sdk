@@ -18,19 +18,22 @@
 
 ---
 
-## 二、逐设备实测对照表
+## 二、逐设备实测对照表（含 H5 会话保护）
 
-| 设备 / 工程 | Model / PID | 私有通道 / `siid` | Spec 快照特征 | 加密 / 密钥 | 数据格式 |
-|---|---|---|---|---|---|
-| **云麦体脂秤 S400**<br>`esp32/scale_adv` | `yunmai.scales.ms103`<br>`yunmai.scales.s400ss`<br>`0x30D9` | `0xFE95` (`001A/001B`)<br>`urn:yunmai-spec` 占 **`siid 6/8/9/10/13/14`** | `siid 11` 为 `000078B4` (`customized-service-for-ble`) | 复用 `ag2` + `k61` | TLV / JSON（如 `13.1 sync` 入参用户档案、`8.2` 28B 体脂包） |
-| **领普人体存在 ES2 / ES3**<br>`esp32/multi_dev` | `linp-es2` / `linp-es3` | `0xFE95` (`001A/001B`)<br>`urn:linp-spec:service:conn-info:00007801` 占 **`siid 6`** | **`siid 5`** 固定为 `000078B4` (`piid 1018`)；`es3b` 电池款仅留空壳 `siid 5` | 复用 `ag2` + `k61` | `siid 6` 下 21 个属性（雷达门限/能量/分区/命令） |
-| **领普无线开关温湿度 KS2**<br>`esp32/ks2_adv` | `linp-ks2bb` | `0xFE95` (`001A/001B`)<br>`urn:linp-spec:service:vendor:00007801` 占 **`siid 6`** | **`siid 5`** 固定为 `000078B0`（`1012/1013/1014/1028` 按键事件） | 复用 `ag2` + `k61` | `6.1 mode`、`6.2 temp-c-f` |
-| **仁和家人体存在 L730D** | `rhj-l730d` | `0xFE95` (`001A/001B`)<br>`urn:rhj-spec:service:radar-range:00007801` 占 **`siid 6`** | 与领普同属 `occupancy-sensor` (`0000A0BF`)，独立撞上 `siid 6` + `00007801` | 复用 `ag2` + `k61` | `6.1..6.6`（距离/最大探测距离/开关灯控制） |
-| **保温杯**<br>`esp32/cup_adv` | `bwlife-cup-01` | `0xFE95` (`001A/001B`)<br>`urn:bwlife-spec` 占 **`siid 2..5`** | 全服务用拼音缩写命名：`ystx`/`czsb`/`ztxs`/`whs`（`00007801~7804`） | 复用 `ag2` + `k61` | 饮水提醒(`siid 2`)、找杯(`siid 3`)、水温电量(`siid 4`)、定时(`siid 5`) |
-| **小米标签打印机**<br>`esp32/printer_label_adv` | `xiaomi.printer.label`<br>`0x34FE` | `0xFE95` 内扩至 **14 条特征**：新增 **`001F`** (Write-NoRsp) / **`0020`** (Notify) | `2.2 source-material` 仅作状态字串，**打印完全不在 spec 里** | **硬编码 AES-128-CBC**（Key `99B82943...` / IV `0001020F...`）+ **zlib CRC32**（init `0x76953521`） | 外帧 `A3 20 <len> <密文> <CRC32>`，内指令 `11 <grp> <cmd>`；心跳 `A3 00` 明文 TLV |
-| **秒秒测 CO2 检测仪**<br>`esp32/miao_co2_adv` | `miaomiaoce.airm.co2`<br>`0x6BDF` (MHO-H413) | 独立 128-bit 服务 **`ebe0ccb0-7a0a-4b0c-8a1a-6ff2997da3a6`** | `_spec_miaomiaoce-co2.json` 里 **`siid 6` (Alarm) / `siid 7` (Indicator Light) 为空壳** | **明文二进制**（无应用层加密） | `ebe0ccc1` 7B 实时读数、`ebe0ccb1` 10B 报警/LED 配置、`ccb7` 对时、`ccbe` 温标、`ccc4` 电量 |
-| **米家夜灯 2**<br>`esp32/nightl2_adv` | `philips.light.nlight`<br>`0x03DD` (MUE4094RT) | legacy `0xFE95` 绑定 + `ag2 mng` 握手后，切 **NUS `6E400001-B5A3-F393-E0A9-E50E24DCCA9E`** | 不走标准 spec 详情页 | **明文 ASCII**（`6E400002` RX / `6E400003` TX） | `get_prop ...`、`set_bright 58`、`set_dur`、`apply_fixed_scene` |
-| **小米口袋照片打印机 Pro**<br>`esp32/printer_ricott_adv` | `xiaomi.printer.ricott`<br>`0x5F6D`（汉图代工） | BLE `0xFE95` 绑定后，切 **BR/EDR RFCOMM SPP `00001101`**（ch1，另有 iAP2 ch22 / WeChat ch23） | `_spec_xiaomi-ricott.json` 仅 `siid 1` + **空壳 `siid 5` (Battery)** | `encType=0` 明文 / `4` 米家 RC4 / **`5` DH 协商 + AES-128-ECB**（`channel=255`） | `0x7E` 定界帧（`0x64` v1.01, `channelId` 1/2/3/4/255），详见 [ricott-print-protocol-analysis.md](ricott-print-protocol-analysis.md) |
+| 设备 / 工程 | Model / PID | 私有通道 / `siid` | Spec 快照特征 | 加密 / 密钥 | 受 `0x0010` 会话保护？(H5) | 数据格式 |
+|---|---|---|---|---|---|---|
+| **云麦体脂秤 S400**<br>`esp32/scale_adv` | `yunmai.scales.ms103`<br>`yunmai.scales.s400ss`<br>`0x30D9` | `0xFE95` (`001A/001B`)<br>`urn:yunmai-spec` 占 **`siid 6/8/9/10/13/14`** | `siid 11` 为 `000078B4` (`customized-service-for-ble`) | 复用 `ag2` + `k61` | ✅ **是**（依赖 `0x0010` LOGIN 派生的 `k61`） | TLV / JSON（如 `13.1 sync` 入参用户档案、`8.2` 28B 体脂包） |
+| **领普人体存在 ES2 / ES3**<br>`esp32/multi_dev` | `linp-es2` / `linp-es3` | `0xFE95` (`001A/001B`)<br>`urn:linp-spec:service:conn-info:00007801` 占 **`siid 6`** | **`siid 5`** 固定为 `000078B4` (`piid 1018`)；`es3b` 电池款仅留空壳 `siid 5` | 复用 `ag2` + `k61` | ✅ **是**（走 `k61` 会话通道） | `siid 6` 下 21 个属性（雷达门限/能量/分区/命令） |
+| **领普无线开关温湿度 KS2**<br>`esp32/ks2_adv` | `linp-ks2bb` | `0xFE95` (`001A/001B`)<br>`urn:linp-spec:service:vendor:00007801` 占 **`siid 6`** | **`siid 5`** 固定为 `000078B0`（`1012/1013/1014/1028` 按键事件） | 复用 `ag2` + `k61` | ✅ **是**（走 `k61` 会话通道） | `6.1 mode`、`6.2 temp-c-f` |
+| **仁和家人体存在 L730D** | `rhj-l730d` | `0xFE95` (`001A/001B`)<br>`urn:rhj-spec:service:radar-range:00007801` 占 **`siid 6`** | 与领普同属 `occupancy-sensor` (`0000A0BF`)，独立撞上 `siid 6` + `00007801` | 复用 `ag2` + `k61` | ✅ **是**（走 `k61` 会话通道） | `6.1..6.6`（距离/最大探测距离/开关灯控制） |
+| **保温杯**<br>`esp32/cup_adv` | `bwlife-cup-01` | `0xFE95` (`001A/001B`)<br>`urn:bwlife-spec` 占 **`siid 2..5`** | 全服务用拼音缩写命名：`ystx`/`czsb`/`ztxs`/`whs`（`00007801~7804`） | 复用 `ag2` + `k61` | ✅ **是**（走 `k61` 会话通道） | 饮水提醒(`siid 2`)、找杯(`siid 3`)、水温电量(`siid 4`)、定时(`siid 5`) |
+| **小米标签打印机**<br>`esp32/printer_label_adv` | `xiaomi.printer.label`<br>`0x34FE` | `0xFE95` 内扩至 **14 条特征**：新增 **`001F`** (Write-NoRsp) / **`0020`** (Notify) | `2.2 source-material` 仅作状态字串，**打印完全不在 spec 里** | **硬编码 AES-128-CBC**（Key `99B82943...` / IV `0001020F...`）+ **zlib CRC32**（init `0x76953521`） | ⚠️ **模拟固件未拦截**（`gatt_miot.c` L252–261 `001F` 未查 `miot_auth_is_logged_in`）；**真机是否放行待 E1/E2 实测** | 外帧 `A3 20 <len> <密文> <CRC32>`，内指令 `11 <grp> <cmd>`；心跳 `A3 00` 明文 TLV |
+| **秒秒测 CO2 检测仪**<br>`esp32/miao_co2_adv` | `miaomiaoce.airm.co2`<br>`0x6BDF` (MHO-H413) | 独立 128-bit 服务 **`ebe0ccb0-7a0a-4b0c-8a1a-6ff2997da3a6`** | `_spec_miaomiaoce-co2.json` 里 **`siid 6` (Alarm) / `siid 7` (Indicator Light) 为空壳** | **明文二进制**（无应用层加密） | ❌ **否**（独立 GATT，不走 `k61`，模拟固件未门控登录态） | `ebe0ccc1` 7B 实时读数、`ebe0ccb1` 10B 报警/LED 配置、`ccb7` 对时、`ccbe` 温标、`ccc4` 电量 |
+| **米家夜灯 2**<br>`esp32/nightl2_adv` | `philips.light.nlight`<br>`0x03DD` (MUE4094RT) | legacy `0xFE95` 绑定 + `ag2 mng` 握手后，切 **NUS `6E400001-B5A3-F393-E0A9-E50E24DCCA9E`** | 不走标准 spec 详情页 | **明文 ASCII**（`6E400002` RX / `6E400003` TX） | ❌ **否**（不吃 `k61` 会话密钥，明文命令） | `get_prop ...`、`set_bright 58`、`set_dur`、`apply_fixed_scene` |
+| **小米口袋照片打印机 Pro**<br>`esp32/printer_ricott_adv` | `xiaomi.printer.ricott`<br>`0x5F6D`（汉图代工） | BLE `0xFE95` 绑定后，切 **BR/EDR RFCOMM SPP `00001101`**（ch1，另有 iAP2 ch22 / WeChat ch23） | `_spec_xiaomi-ricott.json` 仅 `siid 1` + **空壳 `siid 5` (Battery)** | `encType=0` 明文 / `4` 米家 RC4 / **`5` DH 协商 + AES-128-ECB**（`channel=255`） | ❌ **不吃 `0x0010` `k61`**（切到 SPP 后独立跑 DH + AES-128-ECB） | `0x7E` 定界帧（`0x64` v1.01, `channelId` 1/2/3/4/255），详见 [ricott-print-protocol-analysis.md](ricott-print-protocol-analysis.md) |
+
+> **关于 H5 与 E1/E2 验证边界**：
+> 上表 `printer_label` 的 H5 结论当前基于模拟固件源码审查（`esp32/printer_label_adv/main/gatt_miot.c` 第 252–261 行未检查 `miot_auth_is_logged_in(s_auth)`）；**真机是否允许「未建 `0x0010` 会话直接重放/写入 `0x001F`」需待真机连接后执行 E1/E2 实验定论**。
 
 ---
 

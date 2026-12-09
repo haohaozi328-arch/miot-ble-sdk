@@ -200,7 +200,8 @@ def inspect_binary_capture(path: str) -> int:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--host-replay", default=None)
-    ap.add_argument("--captures-dir", default=None)
+    ap.add_argument("--fixtures-dir", default=None, help="Hand-crafted .cap regression fixtures (default: test/fixtures)")
+    ap.add_argument("--captures-dir", default=None, help="Real btsnoop/pcap captures (default: test/captures)")
     ap.add_argument("--pcap", default=None, help="Inspect a raw btsnoop/pcap file")
     ap.add_argument("--strict", action="store_true", help="Require >=41 passing fixtures")
     ap.add_argument("--markdown", default=None, help="Write markdown regression matrix")
@@ -211,29 +212,42 @@ def main() -> int:
 
     repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     host_replay_bin = find_host_replay(args.host_replay, repo_root)
+    fix_dir = args.fixtures_dir or os.path.join(repo_root, "test", "fixtures")
     cap_dir = args.captures_dir or os.path.join(repo_root, "test", "captures")
-    cap_files = sorted(glob.glob(os.path.join(cap_dir, "*.cap")))
+    fix_files = sorted(glob.glob(os.path.join(fix_dir, "*.cap")))
+    real_files = sorted(
+        f for pat in ("*.pcap", "*.pcapng", "*.btsnoop", "*btsnoop*.log")
+        for f in glob.glob(os.path.join(cap_dir, pat))
+    )
 
-    results = [parse_cap_file(f, host_replay_bin) for f in cap_files]
+    results = [parse_cap_file(f, host_replay_bin) for f in fix_files]
     passed = sum(1 for r in results if r["status"] == "PASS")
     failed = sum(1 for r in results if r["status"] != "PASS")
 
-    print(f"=== miot-ble-sdk 41-Device Capture Replay Matrix ({passed}/{len(results)} PASS, {failed} FAIL) ===")
+    print(f"=== miot-ble-sdk 41-Device Regression Fixtures ({passed}/{len(results)} PASS, {failed} FAIL) [test/fixtures] ===")
     for r in results:
         mark = "PASS" if r["status"] == "PASS" else "FAIL"
         print(f"[{mark}] {r['file']:<28} PID={r['pid']:<6} ch={r['channel']:<12} checks={r['checks']} ({r['note']})")
 
+    print(f"=== Real Captures [test/captures]: {len(real_files)} file(s) ===")
+    real_fail = 0
+    for rf in real_files:
+        rc = inspect_binary_capture(rf)
+        if rc != 0:
+            real_fail += 1
+
     if args.markdown:
         os.makedirs(os.path.dirname(os.path.abspath(args.markdown)), exist_ok=True)
         with open(args.markdown, "w", encoding="utf-8") as mf:
-            mf.write(f"## 41-Device Capture Replay Matrix ({passed}/{len(results)} PASS)\n\n")
+            mf.write(f"## 41-Device Regression Fixtures (`test/fixtures/`: {passed}/{len(results)} PASS)\n\n")
+            mf.write("> **证明力说明**：`test/fixtures/*.cap` 为回归用例（验证编解码不退化）；真机原始抓包请放 `test/captures/`（当前真抓包数：" + str(len(real_files)) + "）。\n\n")
             mf.write("| Fixture | Device | PID | Channel | Checks | Status | Notes |\n")
             mf.write("|---|---|---|---|---|---|---|\n")
             for r in results:
                 icon = "✅" if r["status"] == "PASS" else "❌"
                 mf.write(f"| `{r['file']}` | {r['device']} | `{r['pid']}` | {r['channel']} | {r['checks']} | {icon} {r['status']} | {r['note']} |\n")
 
-    if failed > 0:
+    if failed > 0 or real_fail > 0:
         return 1
     if args.strict and len(results) < 41:
         print(f"STRICT FAILURE: expected >= 41 device fixtures, found {len(results)}", file=sys.stderr)
