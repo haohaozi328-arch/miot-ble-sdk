@@ -43,6 +43,7 @@ set(EXAMPLES
     sensor_motion
     sensor_leak
     thermo_t3m
+    daikin_bry_bridge
 )
 foreach(ex IN LISTS EXAMPLES)
     string(REPLACE "_" "-" bin "example-${ex}")
