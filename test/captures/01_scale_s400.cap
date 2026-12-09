@@ -1,0 +1,7 @@
+# device: #01 米家体脂秤 S400
+# model: yunmai.scales.ms103
+# pid: 0x30D9
+# channel: spec
+SPEC_EVENT_BUILD tid=0x00b6 siid=8 eiid=1 piid=1 type=str val=0,0 expect=1020b6000708010001010003a0302c30
+SPEC_EVENT_BUILD tid=0x00b9 siid=8 eiid=2 piid=1 type=str val=0,0,0,647,80,0,0,187,0 expect=2320b9000708020001010016a0302c302c302c3634372c38302c302c302c3138372c30
+SPEC_K61_ROUNDTRIP key=00112233445566778899aabbccddeeff iv=11223344 seq=1 plain=1020b6000708010001010003a0302c30

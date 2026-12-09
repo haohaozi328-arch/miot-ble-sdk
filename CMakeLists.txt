@@ -30,6 +30,10 @@ target_link_libraries(test_adv_probe PRIVATE miot-ble-sdk)
 add_executable(test_spec_set test/host_spec_set.c)
 target_link_libraries(test_spec_set PRIVATE miot-ble-sdk)
 
+# 抓包回放执行器（供 tools/replay_matrix.py 与 ctest 调用）
+add_executable(host_replay test/host_replay.c)
+target_link_libraries(host_replay PRIVATE miot-ble-sdk)
+
 # ---- 每台设备一个示例目录（见 README 设备清单） ----
 set(EXAMPLES
     scale_s400
@@ -56,3 +60,4 @@ add_test(NAME spec COMMAND test_spec)
 add_test(NAME psk COMMAND test_psk)
 add_test(NAME adv_probe COMMAND test_adv_probe)
 add_test(NAME spec_set COMMAND test_spec_set)
+add_test(NAME replay COMMAND host_replay)

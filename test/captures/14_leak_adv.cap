@@ -1,0 +1,5 @@
+# device: #14 水浸传感器
+# model: SJWS01LM
+# pid: 0x0863
+# channel: adv
+ADV_V5_BUILD pid=0x0863 mac=10003bce7014 fcnt=1 key=00112233445566778899aabbccddeeff obj=0x1014 type=u8 val=1

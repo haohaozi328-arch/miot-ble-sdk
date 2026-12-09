@@ -1,0 +1,6 @@
+# device: #35 领普人体存在传感器 ES3（电池款）
+# model: linp.sensor_occupy.es2
+# pid: 0x50FB
+# channel: adv
+ADV_V5_BUILD pid=0x50FB mac=10003bce7035 fcnt=1 key=00112233445566778899aabbccddeeff obj=0x484E type=u8 val=1
+ADV_V5_BUILD pid=0x50FB mac=10003bce7035 fcnt=2 key=00112233445566778899aabbccddeeff obj=0x484F type=u16 val=120

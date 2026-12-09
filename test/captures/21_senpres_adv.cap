@@ -1,0 +1,6 @@
+# device: #21 领普压力有无传感器
+# model: linp.senpres.ps1bb
+# pid: 0x3F4C
+# channel: adv
+ADV_V5_BUILD pid=0x3F4C mac=10003bce7021 fcnt=1 key=00112233445566778899aabbccddeeff obj=0x483C type=u8 val=1
+ADV_V5_BUILD pid=0x3F4C mac=10003bce7021 fcnt=2 key=00112233445566778899aabbccddeeff obj=0x4C03 type=u8 val=85

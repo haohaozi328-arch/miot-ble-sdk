@@ -1,0 +1,6 @@
+# device: #33 小米磁吸散热背夹
+# model: xiaomi.cooler.r02p
+# pid: 0x52AA
+# channel: spec
+SPEC_SET_PARSE tid=0x0034 siid=2 piid=1 type=bool val=1
+SPEC_PROP_BUILD tid=0x0035 siid=2 piid=4 type=i8 val=18

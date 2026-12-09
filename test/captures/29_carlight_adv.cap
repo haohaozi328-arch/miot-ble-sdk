@@ -1,0 +1,7 @@
+# device: #29 小米汽车磁吸补光灯
+# model: careco.nlight.o654
+# pid: 0x6266
+# channel: spec
+SPEC_SET_PARSE tid=0x0020 siid=2 piid=1 type=bool val=1
+SPEC_SET_PARSE tid=0x0021 siid=2 piid=2 type=u16 val=80
+SPEC_PROP_BUILD tid=0x0022 siid=2 piid=3 type=u32 val=4500

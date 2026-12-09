@@ -1,0 +1,7 @@
+# device: #04 驱蚊器 智能版
+# model: WX08ZM
+# pid: 0x040A
+# channel: psk+adv
+PSK_NOTE 状态机已由 test_psk 覆盖，真机绑定待实测（docs/psk-auth.md）
+ADV_V5_BUILD pid=0x040A mac=10003bce7004 fcnt=1 key=00112233445566778899aabbccddeeff obj=0x1012 type=u8 val=1
+ADV_V5_BUILD pid=0x040A mac=10003bce7004 fcnt=2 key=00112233445566778899aabbccddeeff obj=0x1013 type=u8 val=90

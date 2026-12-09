@@ -1,0 +1,6 @@
+# device: #32 米家智能香氛机-杯托版
+# model: xiaomi.diffuser.xwczxf
+# pid: 0x39E6
+# channel: spec
+SPEC_SET_PARSE tid=0x0032 siid=2 piid=1 type=bool val=1
+SPEC_SET_PARSE tid=0x0033 siid=2 piid=2 type=u16 val=150

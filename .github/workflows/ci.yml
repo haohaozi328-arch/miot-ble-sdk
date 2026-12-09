@@ -1,0 +1,32 @@
+name: CI · 41-Device Replay Matrix
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  host-replay-matrix:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure & Build C SDK + Examples + Replay Harness
+        run: |
+          cmake -B build
+          cmake --build build -j
+
+      - name: Run CTest (PSK / Adv Probe / Spec SET / Replay Smoke)
+        run: |
+          ctest --test-dir build -R "^(psk|adv_probe|spec_set|replay)$" --output-on-failure
+
+      - name: Run 41-Device Capture Replay Matrix
+        run: |
+          python3 tools/replay_matrix.py --host-replay build/host_replay --strict --markdown "$GITHUB_STEP_SUMMARY"
+
+      - name: Smoke-Run Host Example
+        run: |
+          ./build/example-thermometer

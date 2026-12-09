@@ -1,0 +1,6 @@
+# device: #09 门窗传感器 2
+# model: MCCGQ02HL
+# pid: 0x098B
+# channel: adv
+ADV_V5_BUILD pid=0x098B mac=10003bce7009 fcnt=1 key=00112233445566778899aabbccddeeff obj=0x1019 type=u8 val=0
+ADV_V5_BUILD pid=0x098B mac=10003bce7009 fcnt=2 key=00112233445566778899aabbccddeeff obj=0x1018 type=u8 val=1

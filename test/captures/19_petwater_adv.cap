@@ -1,0 +1,6 @@
+# device: #19 无线智能宠物饮水机
+# model: xiaomi.pet_waterer.002
+# pid: 0x399A
+# channel: adv
+ADV_V5_BUILD pid=0x399A mac=10003bce7019 fcnt=1 key=00112233445566778899aabbccddeeff obj=0x4843 type=u8 val=0
+ADV_V5_BUILD pid=0x399A mac=10003bce7019 fcnt=2 key=00112233445566778899aabbccddeeff obj=0x4C4C type=u8 val=80

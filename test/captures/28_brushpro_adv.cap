@@ -1,0 +1,6 @@
+# device: #28 米家伺服扫振电动牙刷 Pro
+# model: xiaomi.toothbrush.24p
+# pid: 0x6800
+# channel: adv
+ADV_V5_BUILD pid=0x6800 mac=10003bce7028 fcnt=1 key=00112233445566778899aabbccddeeff obj=0x4C03 type=u8 val=95
+ADV_V5_BUILD pid=0x6800 mac=10003bce7028 fcnt=2 key=00112233445566778899aabbccddeeff obj=0x5029 type=u8 val=88

@@ -1,0 +1,5 @@
+# device: #18 烟雾传感器
+# model: mirsz.sensor_smoke.s500
+# pid: 0x392E
+# channel: adv
+ADV_V5_BUILD pid=0x392E mac=10003bce7018 fcnt=1 key=00112233445566778899aabbccddeeff obj=0x482B type=u8 val=0

@@ -1,0 +1,6 @@
+# device: #05 米家无线开关（双键）
+# model: yeelink.remote.contrl
+# pid: 0x1949
+# channel: event
+ADV_V5_BUILD pid=0x1949 mac=10003bce7005 fcnt=1 key=00112233445566778899aabbccddeeff obj=0x4E0C type=u8 val=1
+ADV_V5_BUILD pid=0x1949 mac=10003bce7005 fcnt=2 key=00112233445566778899aabbccddeeff obj=0x4E0D type=u8 val=2

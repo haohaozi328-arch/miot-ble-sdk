@@ -1,0 +1,6 @@
+# device: #30 PTX 无线开关（蓝牙版）
+# model: 090615.remote.btsw1
+# pid: 0x38BB
+# channel: adv
+ADV_V5_BUILD pid=0x38BB mac=10003bce7030 fcnt=1 key=00112233445566778899aabbccddeeff obj=0x4E0C type=u8 val=1
+ADV_V5_BUILD pid=0x38BB mac=10003bce7030 fcnt=2 key=00112233445566778899aabbccddeeff obj=0x4C01 type=u8 val=15

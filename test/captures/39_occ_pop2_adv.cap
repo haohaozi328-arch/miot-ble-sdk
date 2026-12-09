@@ -1,0 +1,6 @@
+# device: #39 乐天派人在传感器 POP2
+# model: rhj.sensor_occupy.l730d
+# pid: 0x5BBA
+# channel: spec+adv
+SPEC_SET_PARSE tid=0x003b siid=6 piid=2 type=u8 val=3
+ADV_V5_BUILD pid=0x5BBA mac=10003bce7039 fcnt=20001 key=00112233445566778899aabbccddeeff obj=0x484E type=u8 val=6

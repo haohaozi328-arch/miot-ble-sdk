@@ -1,0 +1,7 @@
+# device: #03 夜灯 2
+# model: MUE4094RT
+# pid: 0x03DD
+# channel: legacy+NUS
+NUS_CMD set_bright 58 -> {"flag":"set_bright","result":{"bright":58}}
+NUS_CMD get_prop power bright lux snm dur -> {"flag":"get_prop"}
+ADV_V5_BUILD pid=0x03DD mac=10003bce7003 fcnt=1 key=00112233445566778899aabbccddeeff obj=0x000F type=bytes val=000101

@@ -1,0 +1,6 @@
+# device: #13 人体存在传感器
+# model: xiaomi.sensor_occupy.03
+# pid: 0x4683
+# channel: adv
+ADV_V5_BUILD pid=0x4683 mac=10003bce7013 fcnt=1 key=00112233445566778899aabbccddeeff obj=0x484E type=u8 val=1
+ADV_V5_BUILD pid=0x4683 mac=10003bce7013 fcnt=2 key=00112233445566778899aabbccddeeff obj=0x4C03 type=u8 val=88

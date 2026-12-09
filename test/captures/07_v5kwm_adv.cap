@@ -1,0 +1,5 @@
+# device: #07 V5 无线八键开关
+# model: giot.remote.v58kwm
+# pid: 0x3F3A
+# channel: event
+ADV_V5_BUILD pid=0x3F3A mac=10003bce7007 fcnt=1 key=00112233445566778899aabbccddeeff obj=0x4A0C type=u8 val=1

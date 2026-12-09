@@ -1,0 +1,6 @@
+# device: #31 米家恒温电水壶 Pro
+# model: yunmi.kettle.v13
+# pid: 0x1809
+# channel: spec
+SPEC_SET_PARSE tid=0x0030 siid=3 piid=3 type=u8 val=1
+SPEC_PROP_BUILD tid=0x0031 siid=2 piid=5 type=u8 val=55

@@ -1,0 +1,7 @@
+# device: #34 米家标签打印机
+# model: xiaomi.printer.label
+# pid: 0x34FE
+# channel: spec+001F/0020
+SPEC_PROP_BUILD tid=0x0036 siid=2 piid=1 type=u8 val=0
+PRINTER_A320 grp=01 cmd=01 body=0100
+PRINTER_A300 raw=a300010400040000020100030164

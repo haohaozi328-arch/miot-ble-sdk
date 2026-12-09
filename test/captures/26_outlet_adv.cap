@@ -1,0 +1,6 @@
+# device: #26 闪极 100W 迷你充电器（蓝牙版）
+# model: sharge.plug.sj01
+# pid: 0x1E1C
+# channel: spec
+SPEC_SET_PARSE tid=0x0010 siid=2 piid=1 type=bool val=1
+SPEC_PROP_BUILD tid=0x0011 siid=2 piid=1 type=bool val=1

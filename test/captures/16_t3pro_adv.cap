@@ -1,0 +1,7 @@
+# device: #16 温湿度计 3 Pro
+# model: MJWSD07MMC
+# pid: 0x9AB9
+# channel: adv
+ADV_V5_BUILD pid=0x9AB9 mac=10003bce7016 fcnt=1 key=00112233445566778899aabbccddeeff obj=0x5C01 type=f32 val=26.1
+ADV_V5_BUILD pid=0x9AB9 mac=10003bce7016 fcnt=2 key=00112233445566778899aabbccddeeff obj=0x5C02 type=u8 val=52
+ADV_V5_BUILD pid=0x9AB9 mac=10003bce7016 fcnt=3 key=00112233445566778899aabbccddeeff obj=0x601D type=u16 val=620

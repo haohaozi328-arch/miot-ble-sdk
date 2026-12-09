@@ -1,0 +1,6 @@
+# device: #40 慕向暖阳加热杯垫 M76
+# model: muxnw.airrtc.m76
+# pid: 0x5A60
+# channel: spec
+SPEC_SET_PARSE tid=0x0040 siid=2 piid=1 type=bool val=1
+SPEC_PROP_BUILD tid=0x0041 siid=2 piid=4 type=u16 val=480

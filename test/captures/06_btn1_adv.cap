@@ -1,0 +1,6 @@
+# device: #06 小米无线开关（单键）
+# model: XMWXKG01CM
+# pid: 0x2387
+# channel: event
+ADV_V5_BUILD pid=0x2387 mac=10003bce5d06 fcnt=20001 key=00112233445566778899aabbccddeeff obj=0x4E0C type=u8 val=1
+ADV_V5_BUILD pid=0x2387 mac=10003bce5d06 fcnt=20002 key=00112233445566778899aabbccddeeff obj=0x4803 type=u8 val=95

@@ -1,0 +1,6 @@
+# device: #11 人体传感器 2
+# model: RTCGQ02LM
+# pid: 0x0A8D
+# channel: adv
+ADV_V5_BUILD pid=0x0A8D mac=10003bce7011 fcnt=1 key=00112233445566778899aabbccddeeff obj=0x000F type=bytes val=000101
+ADV_V5_BUILD pid=0x0A8D mac=10003bce7011 fcnt=2 key=00112233445566778899aabbccddeeff obj=0x1017 type=u32 val=120

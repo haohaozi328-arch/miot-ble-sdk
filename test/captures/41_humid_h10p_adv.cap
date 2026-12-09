@@ -1,0 +1,6 @@
+# device: #41 HHGPK智能加湿器 H10P
+# model: zh001.humidifier.h10p
+# pid: 0x805F
+# channel: spec
+SPEC_SET_PARSE tid=0x0042 siid=2 piid=1 type=bool val=1
+SPEC_SET_PARSE tid=0x0043 siid=2 piid=5 type=u8 val=60

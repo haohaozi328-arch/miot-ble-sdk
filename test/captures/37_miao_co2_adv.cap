@@ -1,0 +1,7 @@
+# device: #37 秒秒测二氧化碳检测仪（轻享版）
+# model: miaomiaoce.airm.co2
+# pid: 0x6BDF
+# channel: adv+ebe0ccb0
+ADV_V5_BUILD pid=0x6BDF mac=10003bce7037 fcnt=1 key=00112233445566778899aabbccddeeff obj=0x4C1D type=u16 val=620
+GATT_EBE0 char=ebe0ccc1 raw=000a3700006c02
+GATT_EBE0 char=ebe0ccb1 raw=0101007a77b7027a71e0

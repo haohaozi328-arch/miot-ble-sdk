@@ -1,0 +1,7 @@
+# device: #23 树色空气检测仪(BLE)
+# model: shuse.airm.ss006
+# pid: 0x6651
+# channel: adv
+ADV_V5_BUILD pid=0x6651 mac=10003bce7023 fcnt=20001 key=00112233445566778899aabbccddeeff obj=0x4C01 type=f32 val=25.0
+ADV_V5_BUILD pid=0x6651 mac=10003bce7023 fcnt=20002 key=00112233445566778899aabbccddeeff obj=0x4C08 type=u8 val=50
+ADV_V5_BUILD pid=0x6651 mac=10003bce7023 fcnt=20003 key=00112233445566778899aabbccddeeff obj=0x4C1D type=u16 val=550

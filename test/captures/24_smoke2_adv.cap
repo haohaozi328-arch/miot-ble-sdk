@@ -1,0 +1,5 @@
+# device: #24 烟感卫士 2
+# model: xiaomi.sensor_smoke.yg2
+# pid: 0x7ABA
+# channel: adv
+ADV_V5_BUILD pid=0x7ABA mac=10003bce7024 fcnt=1 key=00112233445566778899aabbccddeeff obj=0x5884 type=u8 val=1

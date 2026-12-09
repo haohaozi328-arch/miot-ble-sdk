@@ -1,0 +1,8 @@
+# device: #36 领普温湿度计 KS2
+# model: linp.sensor_ht.ks2bb
+# pid: 0x520B
+# channel: adv
+ADV_V5_BUILD pid=0x520B mac=10003bce7036 fcnt=1 key=00112233445566778899aabbccddeeff obj=0x4801 type=f32 val=25.6
+ADV_V5_BUILD pid=0x520B mac=10003bce7036 fcnt=2 key=00112233445566778899aabbccddeeff obj=0x4802 type=u8 val=56
+ADV_V5_BUILD pid=0x520B mac=10003bce7036 fcnt=3 key=00112233445566778899aabbccddeeff obj=0x5003 type=u8 val=88
+ADV_V5_BUILD pid=0x520B mac=10003bce7036 fcnt=4 key=00112233445566778899aabbccddeeff obj=0x560C type=u8 val=1

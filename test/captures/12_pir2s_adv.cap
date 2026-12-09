@@ -1,0 +1,6 @@
+# device: #12 人体传感器 2S
+# model: xiaomi.motion.pir1
+# pid: 0x3531
+# channel: adv
+ADV_V5_BUILD pid=0x3531 mac=10003bce7012 fcnt=1 key=00112233445566778899aabbccddeeff obj=0x4801 type=u8 val=1
+ADV_V5_BUILD pid=0x3531 mac=10003bce7012 fcnt=2 key=00112233445566778899aabbccddeeff obj=0x4803 type=u8 val=92

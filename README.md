@@ -130,6 +130,7 @@ docs/mesh-ref/      BLE Mesh 参考资料 + provisioning/（配网协议逆向�
 
 ```bash
 cmake -B build && cmake --build build && ctest --test-dir build
+python tools/replay_matrix.py --strict   # 41 台设备抓包回放回归矩阵
 ./build/example-thermometer    # 打印一帧 properties_changed
 ```
 
@@ -293,6 +294,7 @@ void app_main(void) {
 - [tools/build_all.sh](tools/build_all.sh) —— **改完 SDK 先跑这个**：一轮编译 `esp32/` 下全部工程，末尾打 `PASS (N)` / `FAIL` 汇总
 - [.github/ISSUE_TEMPLATE/](.github/ISSUE_TEMPLATE/) —— 实测记录模板（PSK / 标准认证），串口日志必填
 - [test/test_spec.c](test/test_spec.c) · [test/test_psk.c](test/test_psk.c) —— 黄金样本单测 / PSK 状态机单测
+- [test/captures/](test/captures/) · [tools/replay_matrix.py](tools/replay_matrix.py) · [.github/workflows/ci.yml](.github/workflows/ci.yml) —— **41 台设备抓包回放矩阵与 CI**（1 文件 = 1 设备用例，支持 `.cap` / `btsnoop` / `.pcap`）
 
 ## License
 

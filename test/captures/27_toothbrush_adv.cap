@@ -1,0 +1,6 @@
+# device: #27 米家声波电动牙刷 T501
+# model: soocare.toothbrush.1501
+# pid: 0x1FF3
+# channel: adv
+ADV_V5_BUILD pid=0x1FF3 mac=10003bce7027 fcnt=1 key=00112233445566778899aabbccddeeff obj=0x4C03 type=u8 val=80
+ADV_V5_BUILD pid=0x1FF3 mac=10003bce7027 fcnt=2 key=00112233445566778899aabbccddeeff obj=0x4C22 type=u8 val=0

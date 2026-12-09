@@ -1,0 +1,7 @@
+# device: #22 花花草草监测仪
+# model: hhcc.plantmonitor.v1
+# pid: 0x0098
+# channel: adv
+ADV_V5_BUILD pid=0x0098 mac=10003bce7022 fcnt=1 key=00112233445566778899aabbccddeeff obj=0x1007 type=u24 val=1200
+ADV_V5_BUILD pid=0x0098 mac=10003bce7022 fcnt=2 key=00112233445566778899aabbccddeeff obj=0x1008 type=u8 val=42
+ADV_V5_BUILD pid=0x0098 mac=10003bce7022 fcnt=3 key=00112233445566778899aabbccddeeff obj=0x1009 type=u16 val=350

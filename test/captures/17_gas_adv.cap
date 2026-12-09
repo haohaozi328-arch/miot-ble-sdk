@@ -1,0 +1,5 @@
+# device: #17 燃气传感器
+# model: mirsz.sensor_gas.ga500
+# pid: 0x392D
+# channel: adv
+ADV_V5_BUILD pid=0x392D mac=10003bce7017 fcnt=1 key=00112233445566778899aabbccddeeff obj=0x480B type=u8 val=0

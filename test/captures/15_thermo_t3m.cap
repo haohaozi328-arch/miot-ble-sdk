@@ -1,0 +1,7 @@
+# device: #15 温湿度计 3 mini
+# model: MJWSD06MMC
+# pid: 0x55B5
+# channel: adv
+ADV_V5_BUILD pid=0x55B5 mac=10003bce7015 fcnt=1 key=00112233445566778899aabbccddeeff obj=0x4C01 type=f32 val=25.6
+ADV_V5_BUILD pid=0x55B5 mac=10003bce7015 fcnt=2 key=00112233445566778899aabbccddeeff obj=0x4C02 type=u8 val=55
+ADV_V5_BUILD pid=0x55B5 mac=10003bce7015 fcnt=3 key=00112233445566778899aabbccddeeff obj=0x4803 type=u8 val=90

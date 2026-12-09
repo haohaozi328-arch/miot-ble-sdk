@@ -1,0 +1,7 @@
+# device: #25 小米水浸卫士2
+# model: xiaomi.flood.oh83w
+# pid: 0x6375
+# channel: adv
+ADV_V5_BUILD pid=0x6375 mac=10003bce7025 fcnt=1 key=00112233445566778899aabbccddeeff obj=0x4806 type=u8 val=0
+ADV_V5_BUILD pid=0x6375 mac=10003bce7025 fcnt=2 key=00112233445566778899aabbccddeeff obj=0x487B type=u8 val=0
+ADV_V5_BUILD pid=0x6375 mac=10003bce7025 fcnt=3 key=00112233445566778899aabbccddeeff obj=0x4C03 type=u8 val=98

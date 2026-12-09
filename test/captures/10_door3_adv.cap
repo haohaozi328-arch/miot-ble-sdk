@@ -1,0 +1,6 @@
+# device: #10 门窗传感器 3
+# model: xiaomi.magnet.03
+# pid: 0x8C05
+# channel: adv
+ADV_V5_BUILD pid=0x8C05 mac=10003bce7010 fcnt=1 key=00112233445566778899aabbccddeeff obj=0x480C type=u8 val=1
+ADV_V5_BUILD pid=0x8C05 mac=10003bce7010 fcnt=2 key=00112233445566778899aabbccddeeff obj=0x4C6B type=u8 val=0

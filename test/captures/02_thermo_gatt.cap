@@ -1,0 +1,7 @@
+# device: #02 蓝牙温湿度计 2
+# model: cgllc-cgdk3 / LYWSD03MMC
+# pid: 0x055B
+# channel: spec+adv
+SPEC_PROP_BUILD tid=0x0001 siid=2 piid=1 type=f32 val=25.5
+ADV_V5_BUILD pid=0x055B mac=10003bce7002 fcnt=1 key=00112233445566778899aabbccddeeff obj=0x1004 type=i16 val=255
+ADV_V5_BUILD pid=0x055B mac=10003bce7002 fcnt=2 key=00112233445566778899aabbccddeeff obj=0x1006 type=u16 val=550

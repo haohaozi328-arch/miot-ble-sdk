@@ -1,0 +1,6 @@
+# device: #08 甲醛检测仪
+# model: JQJCY01YM
+# pid: 0x02DF
+# channel: adv
+ADV_V5_BUILD pid=0x02DF mac=10003bce7008 fcnt=1 key=00112233445566778899aabbccddeeff obj=0x1010 type=u16 val=12
+ADV_V5_BUILD pid=0x02DF mac=10003bce7008 fcnt=2 key=00112233445566778899aabbccddeeff obj=0x1004 type=i16 val=240

@@ -1,0 +1,5 @@
+# device: #20 夜灯 2 蓝牙版
+# model: yeelink.light.nl1
+# pid: 0x07F6
+# channel: adv
+ADV_V5_BUILD pid=0x07F6 mac=10003bce7020 fcnt=1 key=00112233445566778899aabbccddeeff obj=0x1017 type=u32 val=30
