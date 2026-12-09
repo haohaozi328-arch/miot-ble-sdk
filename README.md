@@ -53,7 +53,7 @@
 |---|------|-------------|-----|------|------|------|
 | 1 | 米家体脂秤 S400 | MJTZC01YM<br>`yunmai.scales.ms103` | `0x30D9` | spec | ✅ 实时页 + 身体成分报告 + 云端历史 | [`scale_adv`](esp32/scale_adv) · [`scale_s400`](examples/scale_s400) |
 | 2 | 蓝牙温湿度计 2 | LYWSD03MMC<br>`cgllc-cgdk3` | `0x055B` | spec + 广播 | ✅ 2026-11-07 纯净 App 实测，页面实时读数 | [`thermo_gatt`](esp32/thermo_gatt) · [`thermometer`](examples/thermometer) |
-| 3 | 夜灯 2 | MUE4094RT | `0x03DD` | 标准首绑 + NUS 控制 | ⚠️ 可用，3 个已知问题见下 | [`nightl2_adv`](esp32/nightl2_adv) · [`night_light`](examples/night_light) |
+| 3 | 夜灯 2 | MUE4094RT | `0x03DD` | 标准首绑 + NUS 控制 | ⚠️ 详情页与 BOOT 模拟感应已通（见下 2 条边界）<br>★`strat=10` `GETRAND` 改单帧应答修复「连接超时」；`BOOT` 短按模拟人体感应 `0x000F` + 板载灯亮 1.5s | [`nightl2_adv`](esp32/nightl2_adv) · [`night_light`](examples/night_light) |
 | 4 | 驱蚊器 智能版 | WX08ZM | `0x040A` | legacy PSK | ⚠️ 编译通过，绑定未实测 | [`wx08zm_gatt`](esp32/wx08zm_gatt) · [`repeller`](examples/repeller) |
 | 5 | 米家无线开关（双键） | XMWXKG01YL<br>`yeelink.remote.contrl` | `0x1949` | 事件 | ✅ 绑定 + 单击/双击上云 | [`btn2_adv`](esp32/btn2_adv) · [`button_event`](examples/button_event) |
 | 6 | 小米无线开关（单键） | XMWXKG01CM | `0x2387` | 事件 | ⚠️ 绑定 + 事件可用，待纯净复核 | [`btn1_adv`](esp32/btn1_adv) · [`button`](examples/button) |

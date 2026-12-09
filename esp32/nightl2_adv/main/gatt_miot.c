@@ -663,7 +663,6 @@ static void reply_getrand(const uint8_t *rand4)
              * 明文 4B 下发后，本端仍用 s_rand4 校验，两端自洽。 */
             s_gr_delay_ms = 150;
             gr_put(0, s_h01, rand4, "raw-rand");
-            gr_put(1, s_h01, rand4, "raw-rand");
         } else if (st == 8 || st == 9) {
             /* ★多算法探测：一次连接内定位「App 登录用哪把钥匙」。
              * 页面登录轮每次都要重连一轮，一轮只试一把钥匙太慢；而 App 收到

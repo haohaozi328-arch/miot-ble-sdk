@@ -557,7 +557,7 @@ static void led_apply(uint8_t power, uint8_t bright)
 /** 主循环每轮调用：属性一变就跟着改灯（App 改 / BOOT 改都走这一条路）。 */
 static void led_sync(void)
 {
-    led_apply(prop_u8(2, 3, 0), prop_u8(2, 1, 50));
+    led_apply((prop_u8(2, 3, 0) || s_nl_motion) ? 1 : 0, prop_u8(2, 1, 50));
 }
 
 static volatile uint32_t s_sub_ms;
@@ -1797,8 +1797,8 @@ static void btn_task(void *arg)
                  * 这一步毫无响应，App 就一直停在那个提示/按钮上（实测卡住）。
                  * 顺带保留 S400 的称重语义，两个动作互不冲突。 */
                 s_adv_req = 1;
-                s_nl_sw_req = 1;      /* 同时当成物理开关：翻 2.3 + 回推状态 */
-                ESP_LOGW(TAG, "BOOT press %dms -> toggle switch + pairing adv", ms);
+                s_nl_motion_req = 1;  /* BOOT 短按模拟人体移动感应（0x000F motion=1 持续 1.5s + 板载灯亮起） */
+                ESP_LOGW(TAG, "BOOT press %dms -> simulate motion + pairing adv", ms);
                 /* 别再给开关档案塞称重请求：只会每按一次就打一行「只对 S400 有效」，
                  * 真正的动作是它自己的按键事件。 */
                 if (s_sel == 2)                    s_weigh_req = 1;
