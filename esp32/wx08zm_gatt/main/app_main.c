@@ -546,13 +546,9 @@ void app_main(void)
         if (s_auth.logged_in && !s_logged_in) {
             s_logged_in = 1;
             s_login_t = t;
+            last_report = t;
             miot_device_set_session_keys(&s_dev, miot_auth_session_keys(&s_auth));
             ESP_LOGI(TAG, "*** session established: spec channel ready ***");
-            /* ★优化连接模型（zimi.mosq.v1）下，spec 通道的第一件事是版本交换
-             * （官方文档：设备必须应答 op=0xF0，否则手机在要任何属性之前就关闭
-             * 通道 —— 上一轮 logcat 的 "read version failed" 就是它）。App 在
-             * 优化模型里并不主动发 0xF0 请求，这里设备主动发一帧 echo 版本帧。
-             * 温湿度计不走优化模型，从未触发这一步。 */
             miot_device_send_version_reply(&s_dev, s_dev.tid++);
             ESP_LOGI(TAG, "spec version exchange frame sent (op=0xF0)");
         }
@@ -595,12 +591,8 @@ void app_main(void)
                              s_idx + 1, k_names[s_idx], s_flen, (unsigned long)s_fcnt);
                 }
             }
-        } else if (s_logged_in && t - last_report >= 5000) {
+        } else if (s_logged_in && t - last_report >= 60000) {
             last_report = t;
-            v_sw = repeller_power();        /* App 按过开关就以设备侧为准 */
-            repeller_report(&s_dev, v_sw, v_batt, v_margin, (uint32_t)t);
-            ESP_LOGI(TAG, "spec properties pushed (power=%u / batt %u%% / margin %u%%)",
-                     v_sw, v_batt, v_margin);
         }
 
         /* ★会话收尾兜底：真机不会主动断，是手机决定何时收尾。之前按「登录后

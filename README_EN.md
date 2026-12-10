@@ -73,7 +73,7 @@ All 41 devices have been tested end-to-end against the stock Android Mi Home App
 | 1 | Mi Body Composition Scale S400 | `MJTZC01YM` / `yunmai.scales.ms103` | `0x30D9` | spec | ✅ Live UI + body report + cloud history | [`scale_adv`](esp32/scale_adv) · [`scale_s400`](examples/scale_s400) |
 | 2 | Mi Temperature & Humidity Monitor 2 | `LYWSD03MMC` / `cgllc-cgdk3` | `0x055B` | spec + adv | ✅ Live UI readings | [`thermo_gatt`](esp32/thermo_gatt) · [`thermometer`](examples/thermometer) |
 | 3 | Mi Motion-Activated Night Light 2 | `MUE4094RT` | `0x03DD` | Legacy bind + NUS | ✅ Bind + UI + brightness/delay/scene + BOOT trigger | [`nightl2_adv`](esp32/nightl2_adv) · [`night_light`](examples/night_light) |
-| 4 | Mi Smart Mosquito Repellent | `WX08ZM` | `0x040A` | legacy PSK | ⚠️ Builds; PSK field bind untested | [`wx08zm_gatt`](esp32/wx08zm_gatt) · [`repeller`](examples/repeller) |
+| 4 | Mi Smart Mosquito Repellent | `WX08ZM` | `0x040A` | `0xA2` bind + Adv / `0001` login | ⚠️ `0xA2` bind + gateway cloud upload (76%/65%) verified; phone BLE `0001` login & `001B` `ag2` ready, switch frame pending real-device capture | [`wx08zm_gatt`](esp32/wx08zm_gatt) · [`repeller`](examples/repeller) |
 | 5 | Mi Wireless Switch (Dual) | `XMWXKG01YL` / `yeelink.remote.contrl` | `0x1949` | event | ✅ Bind + click/double-click to cloud | [`btn2_adv`](esp32/btn2_adv) · [`button_event`](examples/button_event) |
 | 6 | Xiaomi Wireless Switch (Single) | `XMWXKG01CM` | `0x2387` | event | ✅ Click/double/hold automation (`0x4E0C..0E`) | [`btn1_adv`](esp32/btn1_adv) · [`button`](examples/button) |
 | 7 | V5 8-Key Wireless Switch | `giot.remote.v58kwm` | `0x3F3A` | event | ✅ Click/double/hold to cloud | [`v5kwm_adv`](esp32/v5kwm_adv) |
