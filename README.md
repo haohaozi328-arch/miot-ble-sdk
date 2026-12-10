@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/haohaozi328-arch/miot-ble-sdk/actions/workflows/ci.yml/badge.svg)](https://github.com/haohaozi328-arch/miot-ble-sdk/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/tag/haohaozi328-arch/miot-ble-sdk?label=release)](https://github.com/haohaozi328-arch/miot-ble-sdk/releases)
-[![Devices](https://img.shields.io/badge/verified%20devices-41-blue)](#设备清单)
+[![Devices](https://img.shields.io/badge/verified%20devices-43-blue)](#设备清单)
 [![Standard](https://img.shields.io/badge/C-11-informational)](#特性)
 [![License](https://img.shields.io/badge/license-Non--Commercial-orange)](#license--免责声明)
 
@@ -11,9 +11,9 @@
 > **本项目不含、也不需要任何 hook / Xposed / Magisk / LSPatch 模块，不修改、不注入米家 App。**
 > 设备能否被接受，只取决于设备端协议是否正确；用户路径上只有**官方原版 App**。
 
-米家（MIoT）BLE Spec v2 & MiBeacon v5 纯 C11 设备端 SDK —— **41 台真机实测互通 · 41/41 抓包回放矩阵 CI · 厂商私有 GATT/Spec 扩展图谱**，无需任何 App Hook 即可直连官方原版米家 App。
+米家（MIoT）BLE Spec v2 & MiBeacon v5 纯 C11 设备端 SDK —— **43 台真机实测互通 · 43/43 抓包回放矩阵 CI · 厂商私有 GATT/Spec 扩展图谱**，无需任何 App Hook 即可直连官方原版米家 App。
 
-![41 Real-Device Verified Matrix](docs/social-preview.png)
+![43 Real-Device Verified Matrix](docs/social-preview.png)
 
 核心价值：**所有协议格式均通过米家 App 反汇编（com.miot.spec 包 ud5/gyb/kt4 解析器）+ 空中抓包互证实测验证**，包括多个公开资料从未记载、决定 App 能否解析帧的关键格式细节（见 [docs/protocol.md](docs/protocol.md) §4.2）。
 
@@ -21,7 +21,7 @@
 ┌──────────────────────────────────────────────────────────┐
 │  你的产品逻辑（体重计 / 温湿度计 / 灯 / 任意 MIoT 设备）      │
 ├──────────────────────────────────────────────────────────┤
-│  miot_profiles 已验证设备档案（41 台设备，见下方设备清单）     │
+│  miot_profiles 已验证设备档案（43 台设备，见下方设备清单）     │
 │  miot_beacon   MiBeacon v5 加密广播帧（不建连接的传感器）      │
 ├──────────────────────────────────────────────────────────┤
 │  miot_device   组合层：加密通道+分派+属性表+主动上报           │
@@ -42,13 +42,13 @@
 
 ## 设备清单
 
-41 台设备，全部在米家 Android App 上做过实机验证（扫描添加 → 绑定 → 数据互通）。
+43 台设备，全部在米家 Android App 上做过实机验证（扫描添加 → 绑定 → 数据互通）。
 
 - ✅ 实测通过　⚠️ 能用但带已知问题　❌ 未打通（保留作协议研究记录）
 - 能否用**官方原版 App（无模块、未 root）**添加，逐条对照 → [docs/clean-app-matrix.md](docs/clean-app-matrix.md)
 - 逐设备回归步骤与踩坑 → [docs/testing.md](docs/testing.md)
 
-> **范围说明**：下表 41 台全部是 **BLE GATT 直连**形态——手机 ↔ 设备建立连接后直连通信
+> **范围说明**：下表 43 台全部是 **BLE GATT 直连**形态——手机 ↔ 设备建立连接后直连通信
 > （部分型号同时发 MiBeacon 加密广播，见「通道」列；广播/事件型的连接只用于绑定）。
 > 设备在米家 App 里可见、可绑定、可读写属性，**上行是通的**：属性与事件变化会上报上云
 > （GATT 型由 App 在线时同步，广播型经网关转发），因此可以**触发上报功能、触发米家自动化任务**。
@@ -99,6 +99,8 @@
 | 39 | 乐天派人在传感器 POP2 | `rhj.sensor_occupy.l730d` | `0x5BBA` | spec + 广播 | ✅ 有人/无人(`0..7`) + 光照 + 持续时长 + 更多设置(`2.1`/`6.1~6.6`) + 查找设备(`action 6.3`)全通<br>★升级 12 特征 GATT + 8192 栈 + `FCNT_BOOT_JUMP=20000`；浮点与整型属性分别处理防精度截断 | [`occ_pop2_adv`](esp32/occ_pop2_adv) |
 | 40 | 慕向暖阳加热杯垫 M76 | `muxnw.airrtc.m76` | `0x5A60` | spec 直连 | ✅ 开关机/模式(`1~5`)/预约(`0~16H`)/剩余时间全通<br>★登录后延迟 150ms + 补推 3 拍解灰；`2.1` 切换同步 `2.4 remaining-time` 并延迟 300ms 回推，防开关状态卡死 | [`thermo_m76_adv`](esp32/thermo_m76_adv) |
 | 41 | HHGPK智能加湿器 H10P | `zh001.humidifier.h10p` | `0x805F` | spec 直连 | ✅ 工作模式(`0~5`)/湿度档位(`1~100`)/RGB灯色/灯光模式(`0~3`)/定时关机(`0~720分`)全通<br>★登录后延迟 150ms + 补推 3 拍解灰；`SET` 后延迟 300ms 全量回推，避开事务期 | [`humid_h10p_adv`](esp32/humid_h10p_adv) |
+| 42 | YBB 颈椎按摩仪 v2 | `ybb.magic_touch.jz` | `0x3AC1` | spec + 广播 | ✅ 2026-12-10 实测：开关(`4.1`)/模式(`4.2`:0~4)/加热(`4.4`)/定时(`4.5`:1~30分)/档位(`4.6`:0~15) 全通<br>★仓库首个 `massager` 按摩仪品类；`siid 4` 为 `ybb-spec` Tier 1 私有 Spec | [`massager_ybb_adv`](esp32/massager_ybb_adv) |
+| 43 | Smooky 智能跳绳 | `smooky.jmprope.ts43` | `0x3351` | spec + 广播 | ✅ 2026-12-10 实测：次数(`2.1015`)/时长(`2.1022`)/状态(`2.1013`)/电量(`3.1003`)/模式(`5.1`)/速度(`5.3`) 全通<br>★仓库首个 `jump-rope` 智能跳绳品类；双包推送间隔 `250ms` 防分包重叠 | [`jmprope_ts43_adv`](esp32/jmprope_ts43_adv) |
 
 **入门推荐**：蓝牙温湿度计 2 —— 标准认证、免网关、属性可验证，链路注释最全，最适合当模板改新型号。
 

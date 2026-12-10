@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/haohaozi328-arch/miot-ble-sdk/actions/workflows/ci.yml/badge.svg)](https://github.com/haohaozi328-arch/miot-ble-sdk/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/tag/haohaozi328-arch/miot-ble-sdk?label=release)](https://github.com/haohaozi328-arch/miot-ble-sdk/releases)
-[![Devices](https://img.shields.io/badge/verified%20devices-41-blue)](#verified-device-matrix-41-devices)
+[![Devices](https://img.shields.io/badge/verified%20devices-43-blue)](#verified-device-matrix-43-devices)
 [![Standard](https://img.shields.io/badge/C-11-informational)](#)
 [![License](https://img.shields.io/badge/license-Non--Commercial-orange)](#license--disclaimer)
 
@@ -11,9 +11,9 @@
 > **Zero App hooks / Xposed / Magisk / LSPatch required.**
 > Whether a device is accepted depends solely on device-side protocol compliance with the **official stock Mi Home (Mijia) App**.
 
-Pure C11 **MIoT BLE Spec v2 & MiBeacon v5** device-side SDK — **41 real-device verified profiles, 41/41 capture replay CI matrix, and vendor private GATT/Spec extensions map**, working directly with the stock Mi Home App.
+Pure C11 **MIoT BLE Spec v2 & MiBeacon v5** device-side SDK — **43 real-device verified profiles, 43/43 capture replay CI matrix, and vendor private GATT/Spec extensions map**, working directly with the stock Mi Home App.
 
-![41 Real-Device Verified Matrix](docs/social-preview.png)
+![43 Real-Device Verified Matrix](docs/social-preview.png)
 
 Core value: **every wire format is verified against stock Android Mi Home App parsing (`com.miot.spec` `ud5`/`gyb`/`kt4`) and over-the-air captures**, including undocumented framing details that determine whether the App accepts or silently drops a packet (see [docs/protocol.md](docs/protocol.md) §4.2).
 
@@ -21,7 +21,7 @@ Core value: **every wire format is verified against stock Android Mi Home App pa
 ┌──────────────────────────────────────────────────────────┐
 │  Your Device Logic (Scale / Thermo / Light / Sensor...)  │
 ├──────────────────────────────────────────────────────────┤
-│  miot_profiles  41 verified device profiles (table below)│
+│  miot_profiles  43 verified device profiles (table below)│
 │  miot_beacon    MiBeacon v5 encrypted advertisements     │
 ├──────────────────────────────────────────────────────────┤
 │  miot_device    Session + dispatch + props + reporting   │
@@ -59,9 +59,9 @@ Core value: **every wire format is verified against stock Android Mi Home App pa
 4. **One object per MiBeacon frame**: Packing multiple objects past 26B fails (`rc=-2`); multi-slot devices must rotate one object per frame.
 5. **NimBLE host stack & Android GATT cache**: Complex spec devices (`scale_adv`, `cup_adv`, `occ_pop2_adv`) need `HOST_TASK_STACK_SIZE=8192`; toggle phone Bluetooth after reflashing `nightl2_adv` to avoid `status 133`.
 
-## Verified Device Matrix (41 Devices)
+## Verified Device Matrix (43 Devices)
 
-All 41 devices have been tested end-to-end against the stock Android Mi Home App (scan → bind → data exchange).
+All 43 devices have been tested end-to-end against the stock Android Mi Home App (scan → bind → data exchange).
 
 - ✅ Verified working　⚠️ Usable with known issues　❌ Not yet working (kept for protocol research)
 - Clean stock App compatibility matrix → [docs/clean-app-matrix.md](docs/clean-app-matrix.md)
@@ -111,15 +111,17 @@ All 41 devices have been tested end-to-end against the stock Android Mi Home App
 | 39 | Letianpai Presence Sensor POP2 | `rhj.sensor_occupy.l730d` | `0x5BBA` | spec + adv | ✅ Presence + lux + settings + find | [`occ_pop2_adv`](esp32/occ_pop2_adv) |
 | 40 | Muxnw Heated Coaster M76 | `muxnw.airrtc.m76` | `0x5A60` | spec | ✅ Power/mode(1~5)/timer(0~16H) | [`thermo_m76_adv`](esp32/thermo_m76_adv) |
 | 41 | HHGPK Smart Humidifier H10P | `zh001.humidifier.h10p` | `0x805F` | spec | ✅ Mode/humidity/RGB/timer(0~720m) | [`humid_h10p_adv`](esp32/humid_h10p_adv) |
+| 42 | YBB Neck Massager v2 | `ybb.magic_touch.jz` | `0x3AC1` | spec + adv | ✅ Power/mode/heat/timer/level (`ybb-spec` `siid 4`) | [`massager_ybb_adv`](esp32/massager_ybb_adv) |
+| 43 | Smooky Smart Jump Rope | `smooky.jmprope.ts43` | `0x3351` | spec + adv | ✅ Count/time/status/batt/mode/speed | [`jmprope_ts43_adv`](esp32/jmprope_ts43_adv) |
 
 ## Quick Start
 
-### Host Build, Unit Tests & 41-Device Replay Matrix (No Hardware Needed)
+### Host Build, Unit Tests & 43-Device Replay Matrix (No Hardware Needed)
 
 ```bash
 cmake -B build && cmake --build build
 ctest --test-dir build -R "^(psk|adv_probe|spec_set|replay)$" --no-tests=error --output-on-failure
-python tools/replay_matrix.py --strict   # 41-device regression fixtures (test/fixtures/)
+python tools/replay_matrix.py --strict   # 43-device regression fixtures (test/fixtures/)
 ./build/example-thermometer              # prints a properties_changed frame
 ```
 

@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.1.0] - 2026-12-10
+
+### Added
+- **#42 YBB Neck Massager v2 (`ybb.magic_touch.jz`, `0x3AC1`)** in [`esp32/massager_ybb_adv`](esp32/massager_ybb_adv) — first `massager` (`0000A083`) category profile, verified on stock Mi Home App (`4.1`–`4.6` under `ybb-spec`).
+- **#43 Smooky Smart Jump Rope (`smooky.jmprope.ts43`, `0x3351`)** in [`esp32/jmprope_ts43_adv`](esp32/jmprope_ts43_adv) — first `jump-rope` (`0000A0B6`) category profile, verified on stock Mi Home App (`siid 2/3/4/5` with 250ms dual-batch reporting).
+- Updated regression replay matrix (`43/43 PASS`) and [`docs/social-preview.png`](docs/social-preview.png) to 43 verified devices.
+
 ## [1.0.0] - 2026-12-10
 
 ### Added
