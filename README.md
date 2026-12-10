@@ -291,6 +291,7 @@ void app_main(void) {
 ## 文档
 
 - [AGENTS.md](AGENTS.md) —— **给 AI 的执行手册**：装环境 → 建工程 → 编译烧录 → 验收
+- [docs/new-device-agent-guide.md](docs/new-device-agent-guide.md) —— **新设备 AI 解析与接入指南**（复制 Prompt 即可用 AI 接入第 42 台新设备）
 - [QUICKSTART.md](QUICKSTART.md) —— 人类一页纸
 - [docs/troubleshooting.md](docs/troubleshooting.md) —— 排障决策树（104 / 扫不到 / 连不上 / 无数据）
 - [docs/clean-app-matrix.md](docs/clean-app-matrix.md) —— 官方原版 App 可绑定矩阵（标准认证 vs PSK）

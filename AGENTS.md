@@ -6,6 +6,9 @@
 
 读者是 AI。人类请直接看 [QUICKSTART.md](QUICKSTART.md)。
 
+> **要让 AI 帮你接入一台仓库里还没有的新设备？**
+> 请直接跳到 [**docs/new-device-agent-guide.md**](docs/new-device-agent-guide.md)（含复制即用的 Prompt 模板、通道定型表、对象号公式、防踩坑清单与回放 CI 接入步骤）。
+
 ---
 
 ## 0. 目标与默认选择

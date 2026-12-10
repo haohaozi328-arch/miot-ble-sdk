@@ -138,6 +138,7 @@ idf.py -p COM5 erase-flash flash monitor
 ## Documentation
 
 - [AGENTS.md](AGENTS.md) / [QUICKSTART.md](QUICKSTART.md) — AI / human quickstart guides
+- [docs/new-device-agent-guide.md](docs/new-device-agent-guide.md) — **New-Device AI Agent Playbook** (copy-paste prompts + pipeline to add a new device)
 - [docs/protocol.md](docs/protocol.md) — Auth flow, `ag2` framing, Spec v2 codec, S400 data plane
 - [docs/vendor-private-extensions.md](docs/vendor-private-extensions.md) — **4-tier map of vendor private GATT / `siid` / SPP extensions**
 - [docs/troubleshooting.md](docs/troubleshooting.md) — Decision tree (104 / scan / connect / no-data)
