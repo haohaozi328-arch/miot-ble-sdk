@@ -1,5 +1,11 @@
 # miot-ble-sdk
 
+[![CI](https://github.com/haohaozi328-arch/miot-ble-sdk/actions/workflows/ci.yml/badge.svg)](https://github.com/haohaozi328-arch/miot-ble-sdk/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/tag/haohaozi328-arch/miot-ble-sdk?label=release)](https://github.com/haohaozi328-arch/miot-ble-sdk/releases)
+[![Devices](https://img.shields.io/badge/verified%20devices-41-blue)](#verified-device-matrix-41-devices)
+[![Standard](https://img.shields.io/badge/C-11-informational)](#)
+[![License](https://img.shields.io/badge/license-Non--Commercial-orange)](#license--disclaimer)
+
 [中文](README.md) | English
 
 > **Zero App hooks / Xposed / Magisk / LSPatch required.**
