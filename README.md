@@ -11,7 +11,7 @@
 > **本项目不含、也不需要任何 hook / Xposed / Magisk / LSPatch 模块，不修改、不注入米家 App。**
 > 设备能否被接受，只取决于设备端协议是否正确；用户路径上只有**官方原版 App**。
 
-米家（MIoT）BLE Spec v2 设备端 SDK —— 从实测互通验证的 S400 体脂秤模拟固件中抽象而来。
+米家（MIoT）BLE Spec v2 & MiBeacon v5 纯 C11 设备端 SDK —— **41 台真机实测互通 · 41/41 抓包回放矩阵 CI · 厂商私有 GATT/Spec 扩展图谱**，无需任何 App Hook 即可直连官方原版米家 App。
 
 核心价值：**所有协议格式均通过米家 App 反汇编（com.miot.spec 包 ud5/gyb/kt4 解析器）+ 空中抓包互证实测验证**，包括多个公开资料从未记载、决定 App 能否解析帧的关键格式细节（见 [docs/protocol.md](docs/protocol.md) §4.2）。
 

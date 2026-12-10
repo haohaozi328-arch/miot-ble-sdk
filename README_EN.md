@@ -11,7 +11,7 @@
 > **Zero App hooks / Xposed / Magisk / LSPatch required.**
 > Whether a device is accepted depends solely on device-side protocol compliance with the **official stock Mi Home (Mijia) App**.
 
-Pure C11 **MIoT BLE Spec v2 & MiBeacon v5** device-side SDK — abstracted from real-device verified firmware and validated against 41 Mi Home BLE devices.
+Pure C11 **MIoT BLE Spec v2 & MiBeacon v5** device-side SDK — **41 real-device verified profiles, 41/41 capture replay CI matrix, and vendor private GATT/Spec extensions map**, working directly with the stock Mi Home App.
 
 Core value: **every wire format is verified against stock Android Mi Home App parsing (`com.miot.spec` `ud5`/`gyb`/`kt4`) and over-the-air captures**, including undocumented framing details that determine whether the App accepts or silently drops a packet (see [docs/protocol.md](docs/protocol.md) §4.2).
 
