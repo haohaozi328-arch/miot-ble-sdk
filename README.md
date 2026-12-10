@@ -1,10 +1,7 @@
 # miot-ble-sdk
 
-> ⚠️ **仅供学习与研究，禁止商用**（详见 [LICENSE](LICENSE)）。
-> 协议格式来自对米家 App 与 BLE 通信的独立逆向研究，仅作互操作性技术记录。
-> **与小米公司无关联，未获授权或背书**；`MIoT`/`米家` 为其商标，此处仅作描述性指称。
-> 使用前请阅读 [NOTICE.md](NOTICE.md)（用途边界与禁止行为）。
->
+中文 | [English](README_EN.md)
+
 > **本项目不含、也不需要任何 hook / Xposed / Magisk / LSPatch 模块，不修改、不注入米家 App。**
 > 设备能否被接受，只取决于设备端协议是否正确；用户路径上只有**官方原版 App**。
 
@@ -296,6 +293,11 @@ void app_main(void) {
 - [test/test_spec.c](test/test_spec.c) · [test/test_psk.c](test/test_psk.c) —— 黄金样本单测 / PSK 状态机单测
 - [test/fixtures/](test/fixtures/) · [test/captures/](test/captures/) · [tools/replay_matrix.py](tools/replay_matrix.py) · [.github/workflows/ci.yml](.github/workflows/ci.yml) —— **41 台设备回放矩阵与 CI**：`test/fixtures/` 存 41 份手写回归 `.cap`（证明编解码不退化），`test/captures/` 存真机 `btsnoop`/`.pcap` 原始抓包（证明协议对齐真机）
 
-## License
+## License & 免责声明
+
+> ⚠️ **仅供学习与研究，禁止商用**（详见 [LICENSE](LICENSE)）。
+> 协议格式来自对米家 App 与 BLE 通信的独立逆向研究，仅作互操作性技术记录。
+> **与小米公司无关联，未获授权或背书**；`MIoT`/`米家` 为其商标，此处仅作描述性指称。
+> 使用前请阅读 [NOTICE.md](NOTICE.md)（用途边界与禁止行为）。
 
 非商业许可 —— 仅供学习研究，禁止商用，详见 [LICENSE](LICENSE)。
