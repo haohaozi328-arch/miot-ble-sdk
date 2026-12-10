@@ -63,3 +63,61 @@
 | [`kugooer/daikin-bry88ab151k-esphome`](https://github.com/kugooer/daikin-bry88ab151k-esphome) | ESPHome | 含 ZE08C 甲醛驱动、协议分析与编译环境实录 |
 | [`lipeiyu923-max/daikin-air-sensor-ble`](https://github.com/lipeiyu923-max/daikin-air-sensor-ble) | 原生 BLE | 自研 ESP32 BLE 固件 + macOS 菜单栏 App，含无线 OTA 与完整 BLE 协议文档 |
 
+---
+
+## 6. 树色路线（`0x6651`，6 槽位）：什么时候该从 3 Pro 换过来
+
+3 Pro 只有 4 个槽位，PM2.5 / TVOC / 甲醛 一律上不了云。如果大金板子上的传感器比 4 个多，换树色档案是唯一不写插件、不刷网关的解法。
+
+**档案**：`urn:miot-spec-v2:device:air-monitor:0000A008:shuse-ss006:1`（`shuse.airm.ss006`），PID **`0x6651`**，扫描名「树色空气检测仪（BLE）」，spec `status=released`。
+
+### 6.1 六个槽位（已核对官方 spec）
+
+| 属性 | `siid.piid` | 广播 `eid` | 格式 | 量程 | 大金可映射 |
+|---|---|---|---|---|---|
+| 温度 | `3.1001` | `0x4C01` | float | −30 ~ 100 ℃ | HDC1080 |
+| 湿度 | `3.1008` | `0x4C08` | float | 0 ~ 100 %（步进 0.1） | HDC1080 |
+| AQI | `3.1028` | `0x4C1C` | uint16 | **0 ~ 600** | PM2.5 折算 |
+| CO₂ | `3.1029` | `0x4C1D` | uint16 | 0 ~ 8000 ppm | CM1106 |
+| 甲醛 | `3.1030` | `0x4C1E` | float | 0 ~ 2 mg/m³（步进 0.01） | 仅 AB 版 ZE08-CH2O |
+| TVOC | `3.1031` | `0x4C1F` | float | 0 ~ 2 mg/m³（步进 0.01） | TGS2602 / SGP30 |
+
+`eid = 0x4000 | (siid << 10) | (piid - 1000)`，六个属性都是 `notify,read`。
+
+> 树色**没有 PM2.5 槽位**：PM2.5 只能折算成 AQI 上报（见 6.2）。这是换树色唯一的硬损失。
+
+### 6.2 PM2.5 → AQI（HJ 633-2012 分段）
+
+| PM2.5 (µg/m³, 24h) | 0 | 35 | 75 | 115 | 150 | 250 | 350 | 500 |
+|---|---|---|---|---|---|---|---|---|
+| IAQI | 0 | 50 | 100 | 150 | 200 | 300 | 400 | 500 |
+
+区间内线性插值；`>500` 直接夹到树色上限 **600**（发 501+ 的原始 IAQI，App 侧会显示异常）。
+
+### 6.3 气体属性的两个坑
+
+1. **必须高密度连发**：TVOC / 甲醛不是"发一帧就完"，要单槽满密度连发（**180 帧 × 400 ms**）再补发 45 s，否则云端不落库。
+2. **落库有延迟**：米家对气体属性有 2~3 分钟聚合，绑完立刻看是空的属正常，等 3~5 分钟再刷新页面。
+
+### 6.4 与 3 Pro 的选型对照
+
+| | 3 Pro `0x9AB9` | 树色 `0x6651` |
+|---|---|---|
+| 槽位 | 4 | 6 |
+| 能上云 | 温 / 湿 / CO₂ / 电量 | 温 / 湿 / AQI / CO₂ / 甲醛 / TVOC |
+| PM2.5 | ❌ | ⚠️ 仅折算为 AQI |
+| 空调控制 | ❌ | ❌ |
+| 额外成本 | 无 | 需实现 AQI 折算 + 气体连发时序 |
+
+一句话：**传感器 ≤ 3 个用 3 Pro，> 3 个用树色。**
+
+### 6.5 现成实现
+
+| 项目 | 差异 |
+|---|---|
+| [`Van64-A/airm_daikin_ss006`](https://github.com/Van64-A/airm_daikin_ss006) | AA / AB 双工程；PM2.5→AQI 国标分段 + TVOC 单位换算；`test_air_convert.py` 覆盖分段边界 |
+| [`dasoumao/daikin-shuse`](https://github.com/dasoumao/daikin-shuse) | 基于上游 `esp32/airm_adv` 融合大金驱动；SGP30 绝对湿度补偿 + 12h NVS 基线；带网页 OTA / 标定 |
+
+两者都复用本仓 `esp32/airm_adv` 的树色档案与 MiBeacon v5 编码，差异主要在传感器驱动与折算系数。
+
+> 顺带：树色的 `siid 4` 是 `urn:shuse-spec:service:fuction`（`dev-type` / `light-buzz-switch` / `battery-level` / `charging-status`），属「FE95 内私有 siid、属性 `access` 为空」的典型样本 —— 对应 [vendor-private-extensions.md](vendor-private-extensions.md) 的 Tier 1。
