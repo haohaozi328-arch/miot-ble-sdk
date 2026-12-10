@@ -13,6 +13,8 @@
 
 米家（MIoT）BLE Spec v2 & MiBeacon v5 纯 C11 设备端 SDK —— **41 台真机实测互通 · 41/41 抓包回放矩阵 CI · 厂商私有 GATT/Spec 扩展图谱**，无需任何 App Hook 即可直连官方原版米家 App。
 
+![41 Real-Device Verified Matrix](docs/social-preview.png)
+
 核心价值：**所有协议格式均通过米家 App 反汇编（com.miot.spec 包 ud5/gyb/kt4 解析器）+ 空中抓包互证实测验证**，包括多个公开资料从未记载、决定 App 能否解析帧的关键格式细节（见 [docs/protocol.md](docs/protocol.md) §4.2）。
 
 ```
@@ -35,6 +37,8 @@
 │  你的平台：ESP32+NimBLE / Zephyr / Linux BlueZ / …            │
 └──────────────────────────────────────────────────────────┘
 ```
+
+> **30 秒跑通（无需硬件）**：`cmake -B build && cmake --build build && ctest --test-dir build -R "^(psk|adv_probe|spec_set|replay)$" --no-tests=error && python tools/replay_matrix.py --strict`（详见[快速开始](#快速开始)）。
 
 ## 设备清单
 
@@ -117,14 +121,16 @@
 include/miot_ble/   SDK 公共头（auth / device / spec / props / ag2 / crypto / beacon / profiles / port）
 src/                对应实现（纯 C11，无 OS 依赖）
 port/esp32/         ESP32 + NimBLE + mbedTLS 移植参考
-esp32/              各设备独立 ESP-IDF 工程（上表「工程」列，一个型号一个目录）+ multi_dev 多档工程
-                    + ir_bus / ir_beacon 红外下行通道实验（不在设备清单内）
-examples/           每台设备一个可运行演示（host 编译，打印帧/解析结果）
-test/               黄金样本单测（样本即真机抓包）
-tools/              build_all.sh（全量编译门禁）/ 串口与抓包脚本 / mesh 工具
-docs/               protocol.md（协议）/ testing.md（逐设备验收 + 踩坑）/ troubleshooting.md（排障）
+esp32/              各设备独立 ESP-IDF 工程（见设备清单「工程」列）+ multi_dev 多档工程
+                    + ir_bus / ir_beacon / mcu_uart 实验（红外下行 / Mesh 模组串口）
+examples/           Host 侧可运行演示（cmake 编译，打印帧/解析结果）
+test/               黄金样本单测（test_spec / test_psk / test_adv_probe / test_spec_set / host_replay）
+test/fixtures/      41 份手写回归用例（.cap，验证 SDK 编解码与接口不退化）
+test/captures/      真机空口/HCI 抓包证据目录（btsnoop / .pcap，证明协议对齐真机）
+tools/              replay_matrix.py（41 台回放矩阵）/ build_all.sh / 串口与抓包解析脚本
+docs/               protocol.md / vendor-private-extensions.md（私有扩展图谱）/ testing.md / troubleshooting.md
 docs/spec-snapshots/  miot-spec 抓取快照（各设备 spec 原文，供离线比对）
-docs/mesh-ref/      BLE Mesh 参考资料 + provisioning/（配网协议逆向笔记 7 篇）
+docs/mesh-ref/      BLE Mesh 参考资料 + provisioning/（配网协议逆向笔记）
 ```
 
 ## 快速开始
@@ -280,7 +286,7 @@ void app_main(void) {
 | `miot_ag2` | 可靠传输 | `rx` / `send`（18B 分帧，512B 重组） |
 | `miot_crypto` | 加密抽象 | `set_ops`（hmac/ccm/ecdh 5 原语）+ rc4/mixA/mixB/hkdf/ccm 工具 |
 | `miot_beacon` | 广播帧 | `miot_beacon_frame_v5` + 对象编码（`miot_beacon_obj_*`），覆盖广播型传感器 |
-| `miot_profiles` | 设备档案 | 12 个档案的 init/report 函数（见[设备清单](#设备清单)） |
+| `miot_profiles` | 设备档案 | 12 个 `multi_dev` 内置档案 init/report；其余设备见 `esp32/*_adv` 独立工程（共 41 台，见[设备清单](#设备清单)） |
 
 ## 文档
 

@@ -13,6 +13,8 @@
 
 Pure C11 **MIoT BLE Spec v2 & MiBeacon v5** device-side SDK — **41 real-device verified profiles, 41/41 capture replay CI matrix, and vendor private GATT/Spec extensions map**, working directly with the stock Mi Home App.
 
+![41 Real-Device Verified Matrix](docs/social-preview.png)
+
 Core value: **every wire format is verified against stock Android Mi Home App parsing (`com.miot.spec` `ud5`/`gyb`/`kt4`) and over-the-air captures**, including undocumented framing details that determine whether the App accepts or silently drops a packet (see [docs/protocol.md](docs/protocol.md) §4.2).
 
 ```
@@ -35,6 +37,27 @@ Core value: **every wire format is verified against stock Android Mi Home App pa
 │  Platform: ESP32-C3 + NimBLE / Zephyr / Linux BlueZ / ...│
 └──────────────────────────────────────────────────────────┘
 ```
+
+## Three Channel Types & Downlink Options
+
+| Channel | Connection | Bind & Data Path |
+|---|---|---|
+| **Spec GATT** | Persistent | Standard Auth (`ECDH P-256 REGISTER` + `HKDF LOGIN`) → `ag2` + `k61` encrypted `miot-spec` over `0x001A/0x001B` |
+| **MiBeacon Adv** | Bind-only | MiBeacon v5 AES-CCM encrypted advertisements → Mijia BLE Gateway decrypts and uploads to cloud |
+| **Event** | Bind-only | Button click/double/hold events sent via encrypted MiBeacon frames |
+
+> **Need cloud downlink / XiaoAi voice control?** All 3 BLE GATT/Adv paths above are uplink/local-only.
+> - **IR Downlink** ([`esp32/ir_bus`](esp32/ir_bus)): Use a XiaoAi speaker to send IR commands to ESP32.
+> - **Official Mesh Module + MCU Bridge** ([`esp32/mcu_uart`](esp32/mcu_uart)): Pair an official salvaged Mesh module (which holds factory private keys for `pkg4`) with your MCU over UART.
+> - **Pure Software BLE Mesh / WiFi**: Blocked by factory-provisioned per-device private keys (`pkg4` signing) / cloud `miio` device tokens (see [docs/mesh-ref/provisioning/](docs/mesh-ref/provisioning/)).
+
+## Five Essential Pitfalls
+
+1. **Always derive a unique MAC**: Flashing the raw chip MAC triggers Mi Home deduplication (device becomes invisible after re-adding).
+2. **Never copy object IDs blindly across models**: Modern specs use `eid = 0x4000 | (siid << 10) | (piid - 1000)`. Wrong IDs bind fine but get silently dropped by the gateway.
+3. **Payload data type matters more than object ID**: Sending battery as `95%` when the spec expects an enum `0/1` causes silent gateway drops (`null` in cloud).
+4. **One object per MiBeacon frame**: Packing multiple objects past 26B fails (`rc=-2`); multi-slot devices must rotate one object per frame.
+5. **NimBLE host stack & Android GATT cache**: Complex spec devices (`scale_adv`, `cup_adv`, `occ_pop2_adv`) need `HOST_TASK_STACK_SIZE=8192`; toggle phone Bluetooth after reflashing `nightl2_adv` to avoid `status 133`.
 
 ## Verified Device Matrix (41 Devices)
 
