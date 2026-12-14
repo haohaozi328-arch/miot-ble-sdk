@@ -39,6 +39,10 @@
 ```
 
 > **30 秒跑通（无需硬件）**：`cmake -B build && cmake --build build && ctest --test-dir build -R "^(psk|adv_probe|spec_set|replay)$" --no-tests=error && python tools/replay_matrix.py --strict`（详见[快速开始](#快速开始)）。
+>
+> **大金空气传感器 / 温湿度计 3 Pro / 树色刷机指南**：[docs/daikin-mibeacon-limits.md](docs/daikin-mibeacon-limits.md) · 桥接示例 [`examples/daikin_bry_bridge`](examples/daikin_bry_bridge/main.c)
+> - **3 Pro (`0x9AB9`, [`t3pro_adv`](esp32/t3pro_adv))**：4 槽位（温/湿/CO₂/电量，`0x5C01/0x5C02/0x601D/0x100A`），不支持 PM2.5 / HCHO / TVOC；
+> - **树色 (`0x6651`, [`airm_adv`](esp32/airm_adv))**：6 槽位（温/湿/AQI/CO₂/HCHO/TVOC），PM2.5 折算 AQI，含大金 `BRY88AA151K / AB151K` 刷机接米家完整踩坑与 6 套社区方案对照。
 
 ## 设备清单
 
@@ -73,14 +77,14 @@
 | 13 | 人体存在传感器 | XMOSB01XS<br>`xiaomi.sensor_occupy.03` | `0x4683` | 广播 | ✅ 存在状态/光照上云 | [`occ_adv`](esp32/occ_adv) |
 | 14 | 水浸传感器 | SJWS01LM | `0x0863` | 广播 | ✅ 漏水事件上云 | [`leak_adv`](esp32/leak_adv) · [`sensor_leak`](examples/sensor_leak) |
 | 15 | 温湿度计 3 mini | MJWSD06MMC | `0x55B5` | 广播 | ✅ 温/湿/电量轮播<br>国区 PID；海外 `0x5BEA` 国区扫不到 | [`thermo_t3m`](examples/thermo_t3m) · `multi_dev` 档案 `T3M` |
-| 16 | 温湿度计 3 Pro | MJWSD07MMC | `0x9AB9` | 广播（按键唤醒） | ✅ 温/湿/CO₂ 三数同出，小爱可查 | [`t3pro_adv`](esp32/t3pro_adv) |
+| 16 | 温湿度计 3 Pro | MJWSD07MMC | `0x9AB9` | 广播（按键唤醒） | ✅ 温/湿/CO₂ 三数同出，小爱可查（4 槽位上限见[大金/3 Pro 刷机文档](docs/daikin-mibeacon-limits.md)） | [`t3pro_adv`](esp32/t3pro_adv) · [`daikin_bry_bridge`](examples/daikin_bry_bridge/main.c) |
 | 17 | 燃气传感器 | `mirsz.sensor_gas.ga500` | `0x392D` | 广播 | ✅ 浓度上云 + 场景页自动出「燃气超标」 | [`gas_adv`](esp32/gas_adv) |
 | 18 | 烟雾传感器 | `mirsz.sensor_smoke.s500` | `0x392E` | 广播 | ✅ 火警上云 | [`smoke_adv`](esp32/smoke_adv) |
 | 19 | 无线智能宠物饮水机 | `xiaomi.pet_waterer.002` | `0x399A` | 广播 | ✅ 缺水/滤芯/电量三属性双向<br>三对象同帧超 26B，必须逐帧轮播 | [`petwater_adv`](esp32/petwater_adv) |
 | 20 | 夜灯 2 蓝牙版 | `yeelink.light.nl1` | `0x07F6` | 广播 | ✅ 无人时长双向（标准 spec，非私有） | [`nl1_adv`](esp32/nl1_adv) |
 | 21 | 领普压力有无传感器 | `linp.senpres.ps1bb` | `0x3F4C` | 广播 | ✅ 有无压力 + 电量双向 | [`senpres_adv`](esp32/senpres_adv) |
 | 22 | 花花草草监测仪 | `hhcc.plantmonitor.v1` | `0x0098` | 广播 | ✅ 土壤湿度/肥力/光照/气温四槽<br>土壤湿度用 `0x1008`，别用 `0x1006` | [`plant_adv`](esp32/plant_adv) |
-| 23 | 树色空气检测仪(BLE) | `shuse.airm.ss006` | `0x6651` | 广播 | ✅ 温/湿/AQI/CO₂/HCHO/TVOC 六属性双向上云，复位后持续更新<br>HCHO·TVOC 官方 range [0,2]，超范围打坏读口<br>★根因修复：`fcnt` 回退被网关按 32 位计数器判重丢帧（启动跳 20000 + 事件即落盘）；环境值 NVS 持久化，断电不回落默认<br>电量 `4.3` 属私有 `shuse-spec`、`access=[]`，网关不建 beacon 归档映射，暂未上云 | [`airm_adv`](esp32/airm_adv) |
+| 23 | 树色空气检测仪(BLE) | `shuse.airm.ss006` | `0x6651` | 广播 | ✅ 温/湿/AQI/CO₂/HCHO/TVOC 六属性双向上云，复位后持续更新（6 槽位刷机指南见[大金/树色文档](docs/daikin-mibeacon-limits.md#6-树色路线0x66516-槽位什么时候该从-3-pro-换过来)）<br>HCHO·TVOC 官方 range [0,2]，超范围打坏读口<br>★根因修复：`fcnt` 回退被网关按 32 位计数器判重丢帧（启动跳 20000 + 事件即落盘）；环境值 NVS 持久化，断电不回落默认<br>电量 `4.3` 属私有 `shuse-spec`、`access=[]`，网关不建 beacon 归档映射，暂未上云 | [`airm_adv`](esp32/airm_adv) |
 | 24 | 烟感卫士 2 | `xiaomi.sensor_smoke.yg2` | `0x7ABA` | 广播 | ✅ status/电量双向<br>status 是 enum(1 正常/2 告警)，不是 bool；MAC 撞号会被米家按地址去重过滤 | [`smoke2_adv`](esp32/smoke2_adv) |
 | 25 | 小米水浸卫士2 | `xiaomi.flood.oh83w` | `0x6375` | 广播 | ✅ 未浸水/未淋水/电量三属性双向<br>新 eid 0x4806/0x487B/0x4C03 | [`flood2_adv`](esp32/flood2_adv) |
 | 26 | 闪极 100W 迷你充电器（蓝牙版） | `sharge.plug.sj01` | `0x1E1C` | spec 直连 | ✅ 开关 set→回推闭环<br>全库唯一 BLE 插座，控制走手机 GATT 不经网关 | [`outlet_adv`](esp32/outlet_adv) |

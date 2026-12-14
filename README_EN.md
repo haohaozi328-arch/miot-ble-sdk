@@ -10,6 +10,10 @@
 
 > **Zero App hooks / Xposed / Magisk / LSPatch required.**
 > Whether a device is accepted depends solely on device-side protocol compliance with the **official stock Mi Home (Mijia) App**.
+>
+> **Daikin Air Sensor / Thermo 3 Pro / Shuse Flashing Guide**: [docs/daikin-mibeacon-limits.md](docs/daikin-mibeacon-limits.md) · Bridge Example [`examples/daikin_bry_bridge`](examples/daikin_bry_bridge/main.c)
+> - **3 Pro (`0x9AB9`, [`t3pro_adv`](esp32/t3pro_adv))**: 4 slots (Temp/Humidity/CO₂/Battery, `0x5C01/0x5C02/0x601D/0x100A`), no PM2.5/HCHO/TVOC;
+> - **Shuse (`0x6651`, [`airm_adv`](esp32/airm_adv))**: 6 slots (Temp/Humidity/AQI/CO₂/HCHO/TVOC), maps PM2.5 → AQI, covers `BRY88AA151K / AB151K` flashing limits & 6 community implementations.
 
 Pure C11 **MIoT BLE Spec v2 & MiBeacon v5** device-side SDK — **43 real-device verified profiles, 43/43 capture replay CI matrix, and vendor private GATT/Spec extensions map**, working directly with the stock Mi Home App.
 
@@ -85,14 +89,14 @@ All 43 devices have been tested end-to-end against the stock Android Mi Home App
 | 13 | Xiaomi Occupancy Sensor | `XMOSB01XS` / `xiaomi.sensor_occupy.03` | `0x4683` | adv | ✅ Presence + lux to cloud | [`occ_adv`](esp32/occ_adv) |
 | 14 | Mi Flood Detector | `SJWS01LM` | `0x0863` | adv | ✅ Leak events to cloud | [`leak_adv`](esp32/leak_adv) · [`sensor_leak`](examples/sensor_leak) |
 | 15 | Xiaomi Temp & Humidity Monitor 3 Mini | `MJWSD06MMC` | `0x55B5` | adv | ✅ Temp/humidity/battery rotation | [`thermo_t3m`](examples/thermo_t3m) · `multi_dev` |
-| 16 | Xiaomi Temp & Humidity Monitor 3 Pro | `MJWSD07MMC` | `0x9AB9` | adv (button wake) | ✅ Temp/humidity/CO₂ + XiaoAi query | [`t3pro_adv`](esp32/t3pro_adv) |
+| 16 | Xiaomi Temp & Humidity Monitor 3 Pro | `MJWSD07MMC` | `0x9AB9` | adv (button wake) | ✅ Temp/humidity/CO₂ + XiaoAi query (4-slot limit: [Daikin/3 Pro guide](docs/daikin-mibeacon-limits.md)) | [`t3pro_adv`](esp32/t3pro_adv) · [`daikin_bry_bridge`](examples/daikin_bry_bridge/main.c) |
 | 17 | Gas Sensor GA500 | `mirsz.sensor_gas.ga500` | `0x392D` | adv | ✅ Concentration + alarm automation | [`gas_adv`](esp32/gas_adv) |
 | 18 | Smoke Sensor S500 | `mirsz.sensor_smoke.s500` | `0x392E` | adv | ✅ Fire alarm to cloud | [`smoke_adv`](esp32/smoke_adv) |
 | 19 | Smart Pet Waterer | `xiaomi.pet_waterer.002` | `0x399A` | adv | ✅ Water/filter/battery rotation | [`petwater_adv`](esp32/petwater_adv) |
 | 20 | Mi Night Light 2 (BLE) | `yeelink.light.nl1` | `0x07F6` | adv | ✅ Idle duration bidirectional | [`nl1_adv`](esp32/nl1_adv) |
 | 21 | Linptech Pressure Sensor | `linp.senpres.ps1bb` | `0x3F4C` | adv | ✅ Presence + battery | [`senpres_adv`](esp32/senpres_adv) |
 | 22 | HHCC Plant Monitor | `hhcc.plantmonitor.v1` | `0x0098` | adv | ✅ Moisture/EC/lux/temp 4-slot | [`plant_adv`](esp32/plant_adv) |
-| 23 | Shuse Air Monitor (BLE) | `shuse.airm.ss006` | `0x6651` | adv | ✅ 6 environmental metrics to cloud | [`airm_adv`](esp32/airm_adv) |
+| 23 | Shuse Air Monitor (BLE) | `shuse.airm.ss006` | `0x6651` | adv | ✅ 6 environmental metrics to cloud (6-slot flashing guide: [Daikin/Shuse doc](docs/daikin-mibeacon-limits.md)) | [`airm_adv`](esp32/airm_adv) |
 | 24 | Xiaomi Smoke Guard 2 | `xiaomi.sensor_smoke.yg2` | `0x7ABA` | adv | ✅ Status enum + battery | [`smoke2_adv`](esp32/smoke2_adv) |
 | 25 | Xiaomi Flood Guard 2 | `xiaomi.flood.oh83w` | `0x6375` | adv | ✅ Flood/rain/battery (`0x4806/487B/4C03`) | [`flood2_adv`](esp32/flood2_adv) |
 | 26 | Sharge 100W Mini Plug (BLE) | `sharge.plug.sj01` | `0x1E1C` | spec | ✅ Switch set → pushback loop | [`outlet_adv`](esp32/outlet_adv) |
