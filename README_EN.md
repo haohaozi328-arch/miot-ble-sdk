@@ -118,6 +118,18 @@ All 43 devices have been tested end-to-end against the stock Android Mi Home App
 | 42 | YBB Neck Massager v2 | `ybb.magic_touch.jz` | `0x3AC1` | spec + adv | ✅ Power/mode/heat/timer/level (`ybb-spec` `siid 4`) | [`massager_ybb_adv`](esp32/massager_ybb_adv) |
 | 43 | Smooky Smart Jump Rope | `smooky.jmprope.ts43` | `0x3351` | spec + adv | ✅ Count/time/status/batt/mode/speed | [`jmprope_ts43_adv`](esp32/jmprope_ts43_adv) |
 
+### 44+ Other Devices: DIY Exploration with Docs & AI
+
+The table above covers 43 verified reference devices; **additional models are left for self-exploration**—hand your target's **Model / PID / `miot-spec` / `btsnoop` capture** to an AI agent following [docs/new-device-agent-guide.md](docs/new-device-agent-guide.md) and [docs/vendor-private-extensions.md](docs/vendor-private-extensions.md).
+
+**Capability Boundaries (what works vs. what does not):**
+- ✅ **Supported**: Standard **MiBeacon v5 Adv/Event** devices (gateway cloud upload + automations) and **BLE GATT Spec v2** devices (direct phone BLE control, including Tier 1–3 vendor extensions once captured).
+- ❌ **Out of Scope (Hard Limits)**:
+  1. **Pure Software BLE Mesh / Wi-Fi**: Blocked by factory-provisioned per-device private keys (`pkg4` signing) and cloud `miio` tokens. Use a salvaged official Mesh module over UART ([`esp32/mcu_uart`](esp32/mcu_uart)) or IR ([`esp32/ir_bus`](esp32/ir_bus)) if you need cloud downlink / XiaoAi voice control.
+  2. **Xiaomi Wearables (Bands / Watches / MiWear stack)**: Uses a separate proprietary stack, not MIoT BLE Spec.
+  3. **Undocumented Encrypted Private Channels**: Devices that bypass `miot-spec` with custom encrypted GATT/SPP cannot be built from Spec JSON alone and require real-device `btsnoop` captures.
+  4. **No Remote Cloud Downlink**: Direct BLE GATT devices only respond while the phone is within BLE range.
+
 ## Quick Start
 
 ### Host Build, Unit Tests & 43-Device Replay Matrix (No Hardware Needed)
