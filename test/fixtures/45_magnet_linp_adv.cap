@@ -1,0 +1,7 @@
+# device: #45 领普门窗传感器
+# model: linp.magnet.m1
+# pid: 0x1889
+# channel: adv
+ADV_V5_BUILD pid=0x1889 mac=10003bce7902 fcnt=1 key=00112233445566778899aabbccddeeff obj=0x4804 type=u8 val=1
+ADV_V5_BUILD pid=0x1889 mac=10003bce7902 fcnt=2 key=00112233445566778899aabbccddeeff obj=0x4804 type=u8 val=2
+ADV_V5_BUILD pid=0x1889 mac=10003bce7902 fcnt=3 key=00112233445566778899aabbccddeeff obj=0x4C03 type=u8 val=92
