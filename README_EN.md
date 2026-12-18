@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/haohaozi328-arch/miot-ble-sdk/actions/workflows/ci.yml/badge.svg)](https://github.com/haohaozi328-arch/miot-ble-sdk/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/tag/haohaozi328-arch/miot-ble-sdk?label=release)](https://github.com/haohaozi328-arch/miot-ble-sdk/releases)
-[![Devices](https://img.shields.io/badge/verified%20devices-43-blue)](#verified-device-matrix-43-devices)
+[![Devices](https://img.shields.io/badge/verified%20devices-44-blue)](#verified-device-matrix-44-devices)
 [![Standard](https://img.shields.io/badge/C-11-informational)](#)
 [![License](https://img.shields.io/badge/license-Non--Commercial-orange)](#license--disclaimer)
 
@@ -15,7 +15,7 @@
 > - **3 Pro (`0x9AB9`, [`t3pro_adv`](esp32/t3pro_adv))**: 4 slots (Temp/Humidity/CO₂/Battery, `0x5C01/0x5C02/0x601D/0x100A`), no PM2.5/HCHO/TVOC;
 > - **Shuse (`0x6651`, [`airm_adv`](esp32/airm_adv))**: 6 slots (Temp/Humidity/AQI/CO₂/HCHO/TVOC), maps PM2.5 → AQI, covers `BRY88AA151K / AB151K` flashing limits & 6 community implementations.
 
-Pure C11 **MIoT BLE Spec v2 & MiBeacon v5** device-side SDK — **43 real-device verified profiles, 43/43 capture replay CI matrix, and vendor private GATT/Spec extensions map**, working directly with the stock Mi Home App.
+Pure C11 **MIoT BLE Spec v2 & MiBeacon v5** device-side SDK — **44 real-device verified profiles, 45/45 capture replay CI matrix, and vendor private GATT/Spec extensions map**, working directly with the stock Mi Home App.
 
 ![43 Real-Device Verified Matrix](docs/social-preview.png)
 
@@ -25,7 +25,7 @@ Core value: **every wire format is verified against stock Android Mi Home App pa
 ┌──────────────────────────────────────────────────────────┐
 │  Your Device Logic (Scale / Thermo / Light / Sensor...)  │
 ├──────────────────────────────────────────────────────────┤
-│  miot_profiles  43 verified device profiles (table below)│
+│  miot_profiles  44 verified device profiles (table below)│
 │  miot_beacon    MiBeacon v5 encrypted advertisements     │
 ├──────────────────────────────────────────────────────────┤
 │  miot_device    Session + dispatch + props + reporting   │
@@ -63,9 +63,9 @@ Core value: **every wire format is verified against stock Android Mi Home App pa
 4. **One object per MiBeacon frame**: Packing multiple objects past 26B fails (`rc=-2`); multi-slot devices must rotate one object per frame.
 5. **NimBLE host stack & Android GATT cache**: Complex spec devices (`scale_adv`, `cup_adv`, `occ_pop2_adv`) need `HOST_TASK_STACK_SIZE=8192`; toggle phone Bluetooth after reflashing `nightl2_adv` to avoid `status 133`.
 
-## Verified Device Matrix (43 Devices)
+## Verified Device Matrix (44 Devices)
 
-All 43 devices have been tested end-to-end against the stock Android Mi Home App (scan → bind → data exchange).
+All 44 devices have been tested end-to-end against the stock Android Mi Home App (scan → bind → data exchange).
 
 - ✅ Verified working　⚠️ Usable with known issues　❌ Not yet working (kept for protocol research)
 - Clean stock App compatibility matrix → [docs/clean-app-matrix.md](docs/clean-app-matrix.md)
@@ -117,10 +117,11 @@ All 43 devices have been tested end-to-end against the stock Android Mi Home App
 | 41 | HHGPK Smart Humidifier H10P | `zh001.humidifier.h10p` | `0x805F` | spec | ✅ Mode/humidity/RGB/timer(0~720m) | [`humid_h10p_adv`](esp32/humid_h10p_adv) |
 | 42 | YBB Neck Massager v2 | `ybb.magic_touch.jz` | `0x3AC1` | spec + adv | ✅ Power/mode/heat/timer/level (`ybb-spec` `siid 4`) | [`massager_ybb_adv`](esp32/massager_ybb_adv) |
 | 43 | Smooky Smart Jump Rope | `smooky.jmprope.ts43` | `0x3351` | spec + adv | ✅ Count/time/status/batt/mode/speed | [`jmprope_ts43_adv`](esp32/jmprope_ts43_adv) |
+| 44 | Linptech Door & Window Sensor | `linp.magnet.m1` | `0x1889` | adv + event | ✅ Status (`0x4804`: 1=Open/2=Closed) + history events (`0x4A12`/`0x4A13`) + batt (`0x4C03`) | [`magnet_linp_adv`](esp32/magnet_linp_adv) |
 
-### 44+ Other Devices: DIY Exploration with Docs & AI
+### 45+ Other Devices: DIY Exploration with Docs & AI
 
-The table above covers 43 verified reference devices; **additional models are left for self-exploration**—hand your target's **Model / PID / `miot-spec` / `btsnoop` capture** to an AI agent following [docs/new-device-agent-guide.md](docs/new-device-agent-guide.md) and [docs/vendor-private-extensions.md](docs/vendor-private-extensions.md).
+The table above covers 44 verified reference devices; **additional models are left for self-exploration**—hand your target's **Model / PID / `miot-spec` / `btsnoop` capture** to an AI agent following [docs/new-device-agent-guide.md](docs/new-device-agent-guide.md) and [docs/vendor-private-extensions.md](docs/vendor-private-extensions.md).
 
 **Capability Boundaries (what works vs. what does not):**
 - ✅ **Supported**: Standard **MiBeacon v5 Adv/Event** devices (gateway cloud upload + automations) and **BLE GATT Spec v2** devices (direct phone BLE control, including Tier 1–3 vendor extensions once captured).
@@ -132,12 +133,12 @@ The table above covers 43 verified reference devices; **additional models are le
 
 ## Quick Start
 
-### Host Build, Unit Tests & 43-Device Replay Matrix (No Hardware Needed)
+### Host Build, Unit Tests & 45-Device Replay Matrix (No Hardware Needed)
 
 ```bash
 cmake -B build && cmake --build build
 ctest --test-dir build -R "^(psk|adv_probe|spec_set|replay)$" --no-tests=error --output-on-failure
-python tools/replay_matrix.py --strict   # 43-device regression fixtures (test/fixtures/)
+python tools/replay_matrix.py --strict   # 45-device regression fixtures (test/fixtures/)
 ./build/example-thermometer              # prints a properties_changed frame
 ```
 
