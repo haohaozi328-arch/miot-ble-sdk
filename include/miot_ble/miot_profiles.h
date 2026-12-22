@@ -72,9 +72,15 @@ void thermometer_report(miot_device_t *dev, float temp_c, float hum_pct,
  * 这台是**双通道**设备：既发加密 MiBeacon 广播（网关用），又支持蓝牙直连
  * 读 spec（手机详情页用）。之前按纯广播型处理（s_tbl=NULL），手机连上来
  * 一个属性都读不到 → 页面恒空，只剩网关一条路。
- * 官方 spec（XiaomiGateway3 #1776 实机核对）：
- *   7.p.1001 温度 float ℃ / 7.p.1002 湿度 uint8 % /
- *   8.p.1029 CO₂ uint16 ppm / 4.p.1003 电量 uint8 %
+ *
+ * 完整官方 spec（XiaomiGateway3 devices.py: pdid 39609 → xiaomi.sensor_ht.new3pr；
+ * miot-spec urn:...:temperature-humidity-sensor:0000A00A:xiaomi-new3pr:1:0000D063，
+ * 快照 docs/spec-snapshots/_spec_xiaomi-new3pr.json）：
+ *   7.1001 温度 float ℃ / 7.1002 湿度 uint8 % / 8.1029 CO₂ uint16 [400,5000] /
+ *   4.1003 电量 uint8 %；另有 App 设置页会读写的配置项：
+ *   5.1026 温度单位 uint8 (1=℃ 2=℉) / 6.1 时区 float / 6.1027 时制 uint8 (1=12h 2=24h) /
+ *   6.2 当前时间 uint32 / 7.1 Long Broadcast Mode bool（App 显示为「连接模式」）/
+ *   8.1 CO₂ 采集间隔 uint32 秒 / 9.1,9.2 历史同步 start-index,total-count。
  * 广播对象是**新系列**：0x5C01 温度 float32 / 0x5C02 湿度 uint8 /
  * 0x601D CO₂ uint16 / 0x4803 电量 uint8（沿用 3 mini 的 0x4C01/0x4C02
  * 会表现为「设备在线但数值全空」，见 2026-11-13 实证）。 */
@@ -82,6 +88,22 @@ void t3pro_init(miot_device_t *dev, miot_port_t *port,
                 miot_prop_t **tbl, size_t *cnt);
 /** 造广播帧时顺手把同一组值同步进 spec 属性表（手机读到的就是当前值） */
 void t3pro_update(float temp_c, uint8_t hum_pct, uint16_t co2_ppm, uint8_t batt);
+/* 可写配置读写（默认值：temp_unit=1/℃, tz_offset=8.0, hour_system=2/24h,
+ * co2_interval=60s, long_broadcast=0；9.1/9.2 恒为 0 表示无本地历史） */
+uint8_t  t3pro_temp_unit(void);
+void     t3pro_set_temp_unit(uint8_t unit);
+float    t3pro_tz_offset(void);
+void     t3pro_set_tz_offset(float hours);
+uint8_t  t3pro_hour_system(void);
+void     t3pro_set_hour_system(uint8_t hs);
+uint32_t t3pro_clock(void);
+void     t3pro_set_clock(uint32_t sec);
+uint8_t  t3pro_long_broadcast(void);
+void     t3pro_set_long_broadcast(uint8_t on);
+uint32_t t3pro_co2_interval(void);
+void     t3pro_set_co2_interval(uint32_t sec);
+/** 弱回调：App 写了上述任一可写配置后触发（宿主机覆盖它以写 NVS） */
+void miot_t3_config_changed(uint8_t siid, uint16_t piid);
 
 /* ============ 3. 开关型设备（夜灯 / 驱蚊器 0x040A） ============
  * 验证状态：绑定 + spec 开关下发/回报 ✓（set 后立刻回报 0x1012，

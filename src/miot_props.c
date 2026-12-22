@@ -32,7 +32,10 @@ size_t miot_props_encode(const miot_prop_t *p, uint8_t *out, size_t cap)
     case MIOT_TYPE_I16:   v[0] = (uint8_t)iv; v[1] = (uint8_t)(iv >> 8); vlen = 2; break;
     case MIOT_TYPE_U32:
     case MIOT_TYPE_I32:   memcpy(v, &iv, 4); vlen = 4; break;
-    case MIOT_TYPE_FLOAT: { float f = (float)iv; memcpy(v, &f, 4); vlen = 4; } break;
+    case MIOT_TYPE_FLOAT: {
+        float f = (p->size == 4) ? *(const float *)p->ptr : (float)iv;
+        memcpy(v, &f, 4); vlen = 4;
+    } break;
     default: return 0;
     }
     uint16_t tl = (uint16_t)((p->type << 12) | vlen);
@@ -46,10 +49,35 @@ bool miot_props_apply(miot_prop_t *p, uint8_t vtype, const uint8_t *v, uint8_t v
 {
     if (p->rw != MIOT_PROP_RW) return false;
 
+    /* FLOAT 属性单独处理：本地存储就是 float（size=4），不能经 int32 中转，
+     * 否则写进去的是整数值的位模式（如 8.0 变成 0x00000008）。 */
+    if (p->type == MIOT_TYPE_FLOAT) {
+        float f;
+        if (vtype == MIOT_TYPE_FLOAT && vlen >= 4) {
+            memcpy(&f, v, 4);
+        } else if (vlen == 1) {
+            f = (float)v[0];
+        } else if (vlen == 2) {
+            f = (float)(int16_t)(uint16_t)(v[0] | (v[1] << 8));
+        } else if (vlen >= 4) {
+            int32_t iv = (int32_t)((uint32_t)v[0] | ((uint32_t)v[1] << 8) |
+                                   ((uint32_t)v[2] << 16) | ((uint32_t)v[3] << 24));
+            f = (float)iv;
+        } else {
+            return false;
+        }
+        if (p->max > p->min) {
+            if (f < (float)p->min) f = (float)p->min;
+            if (f > (float)p->max) f = (float)p->max;
+        }
+        if (p->size != 4) return false;
+        *(float *)p->ptr = f;
+        if (p->on_set) p->on_set(p);
+        return true;
+    }
+
     int32_t iv;
-    if (vtype == MIOT_TYPE_FLOAT && vlen >= 4) {
-        float f; memcpy(&f, v, 4); iv = (int32_t)f;
-    } else if (vlen == 1) {
+    if (vlen == 1) {
         iv = v[0];
     } else if (vlen == 2) {
         iv = (int16_t)(uint16_t)(v[0] | (v[1] << 8));

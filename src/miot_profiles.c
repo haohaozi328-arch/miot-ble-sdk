@@ -313,17 +313,60 @@ void thermometer_report(miot_device_t *dev, float temp_c, float hum_pct, uint32_
  * 与 3 mini 的关键区别：3 Pro 支持蓝牙直连（App 详情页会显示「蓝牙 未连接手机」），
  * 也就是它有一条 GATT spec 通道。之前把它当纯广播型（属性表 NULL），手机
  * 连上来 READ 任何属性都拿不到东西，页面只能靠网关。补上真机 spec 后，
- * 手机在旁边直接能出数，网关通路另算。 */
+ * 手机在旁边直接能出数，网关通路另算。
+ *
+ * 完整官方 spec（XiaomiGateway3 devices.py: pdid 39609 → xiaomi.sensor_ht.new3pr；
+ * miot-spec urn:miot-spec-v2:device:temperature-humidity-sensor:0000A00A:
+ * xiaomi-new3pr:1:0000D063，快照见 docs/spec-snapshots/_spec_xiaomi-new3pr.json）：
+ *   5.1026  Temperature Display Unit  uint8  1=Celsius 2=Fahrenheit（默认 1）
+ *   6.1     Time Zone Offset          float  [-20,20,0.25] 小时
+ *   6.1027  Hour System               uint8  1=12h 2=24h（默认 2）
+ *   6.2     Current Time              uint32 Unix 秒
+ *   7.1     Long Broadcast Mode       bool   （App 设置页的「连接模式」）
+ *   7.1001  Temperature               float  ℃（read/notify）
+ *   7.1002  Relative Humidity         uint8  %
+ *   8.1     Co2 Collection Interval   uint32 秒（默认 60）
+ *   8.1029  CO2 Density               uint16 [400,5000] ppm
+ *   4.1003  Battery Level             uint8  %
+ *   9.1/9.2 historycal-sync           uint32 start-index / total-count（不存历史 → 0）
+ * 可写项修改后通过弱回调 miot_t3_config_changed(siid, piid) 通知宿主持久化。 */
 static float    t3_temp = 25.0f;
 static uint8_t  t3_hum  = 56;
 static uint16_t t3_co2  = 480;
 static uint8_t  t3_batt = 90;
 
+static uint8_t  t3_temp_unit = 1;      /* 5.1026: 1=℃ 2=℉ */
+static float    t3_tz_offset = 8.0f;   /* 6.1: 时区（小时） */
+static uint8_t  t3_hour_system = 2;    /* 6.1027: 1=12h 2=24h */
+static uint32_t t3_clock = 0;          /* 6.2: Unix 秒 */
+static uint8_t  t3_long_broadcast = 0; /* 7.1: Long Broadcast Mode */
+static uint32_t t3_co2_interval = 60;  /* 8.1: CO₂ 采集间隔（秒） */
+static uint32_t t3_hist_start = 0;     /* 9.1: history start-index */
+static uint32_t t3_hist_total = 0;     /* 9.2: history total-count */
+
+__attribute__((weak)) void miot_t3_config_changed(uint8_t siid, uint16_t piid)
+{
+    (void)siid; (void)piid;
+}
+
+static void t3_cfg_on_set(const struct miot_prop *p)
+{
+    miot_t3_config_changed(p->siid, p->piid);
+}
+
 static miot_prop_t t3_props[] = {
+    { 5, 1026, MIOT_TYPE_U8,    MIOT_PROP_RW, 1, &t3_temp_unit, 1, 2, t3_cfg_on_set, "temp_unit" },
+    { 6, 1,    MIOT_TYPE_FLOAT, MIOT_PROP_RW, 4, &t3_tz_offset, -20, 20, t3_cfg_on_set, "tz_offset" },
+    { 6, 1027, MIOT_TYPE_U8,    MIOT_PROP_RW, 1, &t3_hour_system, 1, 2, t3_cfg_on_set, "hour_system" },
+    { 6, 2,    MIOT_TYPE_U32,   MIOT_PROP_RW, 4, &t3_clock, 0, 0, t3_cfg_on_set, "clock" },
+    { 7, 1,    MIOT_TYPE_BOOL,  MIOT_PROP_RW, 1, &t3_long_broadcast, 0, 1, t3_cfg_on_set, "long_broadcast" },
     { 7, 1001, MIOT_TYPE_FLOAT, MIOT_PROP_R, 4, &t3_temp, 0, 0, NULL, "temperature" },
     { 7, 1002, MIOT_TYPE_U8,    MIOT_PROP_R, 1, &t3_hum,  0, 0, NULL, "humidity" },
+    { 8, 1,    MIOT_TYPE_U32,   MIOT_PROP_RW, 4, &t3_co2_interval, 0, 0, t3_cfg_on_set, "co2_interval" },
     { 8, 1029, MIOT_TYPE_U16,   MIOT_PROP_R, 2, &t3_co2,  0, 0, NULL, "co2" },
     { 4, 1003, MIOT_TYPE_U8,    MIOT_PROP_R, 1, &t3_batt, 0, 0, NULL, "battery" },
+    { 9, 1,    MIOT_TYPE_U32,   MIOT_PROP_RW, 4, &t3_hist_start, 0, 0, NULL, "hist_start" },
+    { 9, 2,    MIOT_TYPE_U32,   MIOT_PROP_RW, 4, &t3_hist_total, 0, 0, NULL, "hist_total" },
 };
 
 static bool t3_get(void *user, uint8_t siid, uint16_t piid, miot_spec_value_t *out)
@@ -359,6 +402,23 @@ void t3pro_update(float temp_c, uint8_t hum_pct, uint16_t co2_ppm, uint8_t batt)
     t3_co2  = co2_ppm;
     t3_batt = batt;
 }
+
+uint8_t  t3pro_temp_unit(void)         { return t3_temp_unit; }
+void     t3pro_set_temp_unit(uint8_t v) { if (v >= 1 && v <= 2) t3_temp_unit = v; }
+float    t3pro_tz_offset(void)          { return t3_tz_offset; }
+void     t3pro_set_tz_offset(float h) {
+    if (h < -20.0f) h = -20.0f;
+    if (h > 20.0f) h = 20.0f;
+    t3_tz_offset = h;
+}
+uint8_t  t3pro_hour_system(void)        { return t3_hour_system; }
+void     t3pro_set_hour_system(uint8_t v) { if (v >= 1 && v <= 2) t3_hour_system = v; }
+uint32_t t3pro_clock(void)              { return t3_clock; }
+void     t3pro_set_clock(uint32_t v)    { t3_clock = v; }
+uint8_t  t3pro_long_broadcast(void)     { return t3_long_broadcast; }
+void     t3pro_set_long_broadcast(uint8_t v) { t3_long_broadcast = v ? 1 : 0; }
+uint32_t t3pro_co2_interval(void)       { return t3_co2_interval; }
+void     t3pro_set_co2_interval(uint32_t v) { t3_co2_interval = v; }
 
 /* ================= 3. 开关型（夜灯 / 驱蚊器） ================= */
 
