@@ -77,6 +77,14 @@ spec pushed (26.1C / 58% / 480ppm / batt 90%)
 **接真实传感器**：把 `sim_tick()` 换成你的读数来源即可，注意两点：
 温度单位是 ℃ 的浮点、湿度是整数百分比、CO₂ 是 uint16 ppm、电量是 uint8 百分比。
 
+**完整官方 spec**：3 Pro（XiaomiGateway3 `xiaomi.sensor_ht.new3pr`，miot-spec
+`...:xiaomi-new3pr:1:0000D063`）除 4 个读数外还定义了 App 设置页读写的一批属性，
+`t3pro_init()` 已全部注册（默认值）：5.1026 温度单位（1=℃/2=℉）、6.1 时区（float）、
+6.1027 时制（1=12h/2=24h）、6.2 当前时间（uint32）、7.1 Long Broadcast Mode（bool，
+App 显示为「连接模式」）、8.1 CO₂ 采集间隔（uint32 秒，默认 60）、9.1/9.2 历史同步
+（start-index/total-count，固定 0 = 无本地历史）。修改可写配置会触发弱回调
+`miot_t3_config_changed(siid, piid)`，宿主可覆盖它写 NVS。
+
 ## 验收清单
 
 > 2026-11-13 23:0x 实机记录（本工程，芯片物理 MAC `…4D:02`）：

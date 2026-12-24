@@ -30,6 +30,10 @@ target_link_libraries(test_adv_probe PRIVATE miot-ble-sdk)
 add_executable(test_spec_set test/host_spec_set.c)
 target_link_libraries(test_spec_set PRIVATE miot-ble-sdk)
 
+# 温湿度计 3 Pro 完整官方 spec 的属性表回归（5.1026/6.x/7.1/8.1/9.x）
+add_executable(test_t3pro_spec test/test_t3pro_spec.c)
+target_link_libraries(test_t3pro_spec PRIVATE miot-ble-sdk)
+
 # 抓包回放执行器（供 tools/replay_matrix.py 与 ctest 调用）
 add_executable(host_replay test/host_replay.c)
 target_link_libraries(host_replay PRIVATE miot-ble-sdk)
@@ -60,4 +64,5 @@ add_test(NAME spec COMMAND test_spec)
 add_test(NAME psk COMMAND test_psk)
 add_test(NAME adv_probe COMMAND test_adv_probe)
 add_test(NAME spec_set COMMAND test_spec_set)
+add_test(NAME t3pro_spec COMMAND test_t3pro_spec)
 add_test(NAME replay COMMAND host_replay)

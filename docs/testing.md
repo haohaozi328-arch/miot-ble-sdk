@@ -187,6 +187,15 @@
 | 11.3 | 按 BOOT 键（等价真机按键） | `solicited=1` + 快广播 120s；手机可连上读到 7.1001 / 7.1002 / 8.1029 / 4.1003 |
 | 11.4 | 打开设备页后看串口 | **不应出现 `Guru Meditation`**（曾因 `MIOT_SPEC_MAX_ARGS=6` 装不下 8 个 GET 越界重启，已修） |
 
+> **完整官方 spec**（XiaomiGateway3 `devices.py` pdid 39609 → `xiaomi.sensor_ht.new3pr`；
+> miot-spec urn `...:temperature-humidity-sensor:0000A00A:xiaomi-new3pr:1:0000D063`，
+> 快照 [`docs/spec-snapshots/_spec_xiaomi-new3pr.json`](spec-snapshots/_spec_xiaomi-new3pr.json)）：
+> App 打开设备页会一次 GET 8 个属性，除了 4 个读数，还有 5.1026 温度单位（uint8 1=℃ 2=℉）、
+> 8.1 CO₂ 采集间隔（uint32 秒）、7.1 Long Broadcast Mode（bool，App 显示为「连接模式」）、
+> 6.1027 时制（uint8 1=12h 2=24h）；另有 6.1 时区（float）、6.2 当前时间（uint32）、
+> 9.1/9.2 历史同步 start-index/total-count。`t3pro_init()` 的属性表已全部注册；
+> `host_t3pro_spec` 测试覆盖 GET/SET 与弱回调 `miot_t3_config_changed()`。
+
 ## C. 事件型按键（可绑定，事件走广播）
 
 ### 12. 小米无线开关（蓝牙版，单键 `XMWXKG01CM`）
