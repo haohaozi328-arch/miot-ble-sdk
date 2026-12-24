@@ -62,6 +62,7 @@ extern "C" {
 #define MB_OBJ_TEMP_F32_5C    0x5C01  /* 4B：float32 ℃（MJWSD07MMC，miot 7.1001） */
 #define MB_OBJ_HUM_U8_5C      0x5C02  /* 1B：uint8 %（MJWSD07MMC，miot 7.1002） */
 #define MB_OBJ_CO2_U16        0x601D  /* 2B：uint16 ppm（MJWSD07MMC，miot 8.1029） */
+#define MB_OBJ_BATT_U8_50     0x5003  /* 1B：电量 %（MJWSD07MMC，miot 4.1003） */
 /* 无线开关事件对象：载荷恒 1B = 按键号（单键恒 1；双键 1=左 2=右）。
  * 三键位分开成三个对象，App 侧据此拆成「单击/双击/长按」三个触发器。
  * 实测：XMWXKG01YL（0x1949 双键）与 XMWXKG01CM（0x2387 单键）通用。 */

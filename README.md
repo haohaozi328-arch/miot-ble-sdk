@@ -41,7 +41,7 @@
 > **30 秒跑通（无需硬件）**：`cmake -B build && cmake --build build && ctest --test-dir build -R "^(psk|adv_probe|spec_set|replay)$" --no-tests=error && python tools/replay_matrix.py --strict`（详见[快速开始](#快速开始)）。
 >
 > **大金空气传感器 / 温湿度计 3 Pro / 树色刷机指南**：[docs/daikin-mibeacon-limits.md](docs/daikin-mibeacon-limits.md) · 桥接示例 [`examples/daikin_bry_bridge`](examples/daikin_bry_bridge/main.c)
-> - **3 Pro (`0x9AB9`, [`t3pro_adv`](esp32/t3pro_adv))**：4 槽位（温/湿/CO₂/电量，`0x5C01/0x5C02/0x601D/0x100A`），不支持 PM2.5 / HCHO / TVOC；
+> - **3 Pro (`0x9AB9`, [`t3pro_adv`](esp32/t3pro_adv))**：4 槽位（温/湿/CO₂/电量，`0x5C01/0x5C02/0x601D/0x5003`），不支持 PM2.5 / HCHO / TVOC；
 > - **树色 (`0x6651`, [`airm_adv`](esp32/airm_adv))**：6 槽位（温/湿/AQI/CO₂/HCHO/TVOC），PM2.5 折算 AQI，含大金 `BRY88AA151K / AB151K` 刷机接米家完整踩坑与 6 套社区方案对照。
 
 ## 设备清单
