@@ -247,9 +247,9 @@ static int build_frame(int idx)
         break;
     default:
         /* 第三槽在 CO₂ 与电量之间交替：四个对象一帧装不下，真机也是分帧发的。
-         * CO₂ 用 0x601D u16 ppm (8.1029)，电量用 0x5003 u8 % (4.1003)。 */
+         * CO₂ 用 0x601D u16 ppm (8.1029)，电量用 0x100A u8 % (MB_OBJ_BATTERY)。 */
         if (s_fcnt % 2) n = miot_beacon_obj_u16(objs, MB_OBJ_CO2_U16, v_co2);
-        else            n = miot_beacon_obj_u8 (objs, MB_OBJ_BATT_U8_50, v_batt);
+        else            n = miot_beacon_obj_u8 (objs, MB_OBJ_BATTERY, v_batt);
         break;
     }
 

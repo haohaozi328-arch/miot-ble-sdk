@@ -12,7 +12,7 @@
 > Whether a device is accepted depends solely on device-side protocol compliance with the **official stock Mi Home (Mijia) App**.
 >
 > **Daikin Air Sensor / Thermo 3 Pro / Shuse Flashing Guide**: [docs/daikin-mibeacon-limits.md](docs/daikin-mibeacon-limits.md) · Bridge Example [`examples/daikin_bry_bridge`](examples/daikin_bry_bridge/main.c)
-> - **3 Pro (`0x9AB9`, [`t3pro_adv`](esp32/t3pro_adv))**: 4 slots (Temp/Humidity/CO₂/Battery, `0x5C01/0x5C02/0x601D/0x5003`), no PM2.5/HCHO/TVOC;
+> - **3 Pro (`0x9AB9`, [`t3pro_adv`](esp32/t3pro_adv))**: 4 slots (Temp/Humidity/CO₂/Battery, `0x5C01/0x5C02/0x601D/0x100A`), no PM2.5/HCHO/TVOC;
 > - **Shuse (`0x6651`, [`airm_adv`](esp32/airm_adv))**: 6 slots (Temp/Humidity/AQI/CO₂/HCHO/TVOC), maps PM2.5 → AQI, covers `BRY88AA151K / AB151K` flashing limits & 6 community implementations.
 
 Pure C11 **MIoT BLE Spec v2 & MiBeacon v5** device-side SDK — **44 real-device verified profiles, 45/45 capture replay CI matrix, and vendor private GATT/Spec extensions map**, working directly with the stock Mi Home App.
